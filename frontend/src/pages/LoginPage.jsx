@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveAuth } from "../api";
+import logo from "../assets/logo.png";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -28,21 +29,23 @@ export default function LoginPage() {
     }
   }
 
-  return (
-    <div className="container" style={{ maxWidth: 360 }}>
-      <h1>Đăng nhập RoomS</h1>
-      <form onSubmit={handleSubmit}>
-        <p>
+    return (
+    <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
+        <div className="mb-6 text-center">
+          <img src={logo} alt="Đại học Nguyễn Trãi" className="mx-auto h-24 w-24 object-contain" />
+          <h1 className="mt-2 !mb-1 !text-xl">Hệ thống quản lý sử dụng phòng</h1>
+          <p className="text-sm text-gray-500">Trường Đại học Nguyễn Trãi</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
           <input placeholder="Tên đăng nhập" value={username}
-            onChange={(e) => setUsername(e.target.value)} style={{ width: "100%", padding: 8 }} />
-        </p>
-        <p>
+            onChange={(e) => setUsername(e.target.value)} className="w-full" />
           <input type="password" placeholder="Mật khẩu" value={password}
-            onChange={(e) => setPassword(e.target.value)} style={{ width: "100%", padding: 8 }} />
-        </p>
-        {error && <p className="error">{error}</p>}
-        <button type="submit" style={{ padding: "8px 16px" }}>Đăng nhập</button>
-      </form>
+            onChange={(e) => setPassword(e.target.value)} className="w-full" />
+          {error && <p className="error">{error}</p>}
+          <button type="submit" className="w-full">Đăng nhập</button>
+        </form>
+      </div>
     </div>
   );
 }

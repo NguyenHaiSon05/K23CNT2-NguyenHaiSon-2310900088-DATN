@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
 
-const STATUS_TEXT = {
-  PENDING: "Chờ duyệt",
-  APPROVED: "Đã duyệt",
-  REJECTED: "Bị từ chối",
-  CANCELLED: "Đã hủy",
+const STATUS_BADGE = {
+  PENDING: <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">Chờ duyệt</span>,
+  APPROVED: <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">Đã duyệt</span>,
+  REJECTED: <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Bị từ chối</span>,
+  CANCELLED: <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-600">Đã hủy</span>,
 };
 
 export default function MyBookingsPage() {
@@ -48,10 +48,10 @@ export default function MyBookingsPage() {
           {items.map((b) => (
             <tr key={b.id}>
               <td>{b.roomCode}</td>
-              <td>{b.bookingDate}</td>
+              <td>{b.bookingDate.split("-").reverse().join("/")}</td>
               <td>{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</td>
               <td>{b.purpose}</td>
-              <td>{STATUS_TEXT[b.status] || b.status}</td>
+              <td>{STATUS_BADGE[b.status] || b.status}</td>
               <td>
                 {(b.status === "PENDING" || b.status === "APPROVED") && (
                   <button onClick={() => handleCancel(b)}>Hủy</button>

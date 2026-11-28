@@ -7,6 +7,11 @@ const EMPTY_FORM = {
   roomTypeId: "", equipmentIds: [],
 };
 
+const ROOM_STATUS = {
+  ACTIVE: <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">Đang hoạt động</span>,
+  MAINTENANCE: <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">Bảo trì</span>,
+};
+
 export default function RoomListPage() {
   const [rooms, setRooms] = useState([]);
   const [types, setTypes] = useState([]);
@@ -162,7 +167,7 @@ export default function RoomListPage() {
               <td>{r.roomCode}</td><td>{r.name}</td>
               <td>{r.roomType ? r.roomType.name : ""}</td>
               <td>{(r.equipment || []).map((e) => e.name).join(", ")}</td>
-              <td>{r.capacity}</td><td>{r.location}</td><td>{r.status}</td>
+              <td>{r.capacity}</td><td>{r.location}</td><td>{ROOM_STATUS[r.status] || r.status}</td>
               {canManage && (
                 <td>
                   <button onClick={() => openEdit(r)}>Sửa</button>{" "}
