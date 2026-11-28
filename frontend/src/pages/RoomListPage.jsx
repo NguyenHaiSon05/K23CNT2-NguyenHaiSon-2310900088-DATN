@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { apiFetch, getAuth, logout } from "../api";
 
 const EMPTY_FORM = {
-  roomCode: "", name: "", capacity: 30, location: "", status: "ACTIVE", roomTypeId: "",
+  roomCode: "", name: "", capacity: 30, location: "", status: "ACTIVE",
+  roomTypeId: "", equipmentIds: [],
 };
 
 export default function RoomListPage() {
   const [rooms, setRooms] = useState([]);
   const [types, setTypes] = useState([]);
+  const [equipments, setEquipments] = useState([]);
   const [error, setError] = useState("");
-  const [form, setForm] = useState(null);   // null = ẩn form
+  const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const navigate = useNavigate();
   const auth = getAuth();
@@ -28,6 +29,7 @@ export default function RoomListPage() {
   useEffect(() => {
     loadRooms();
     apiFetch("/api/room-types").then(setTypes).catch(() => {});
+    apiFetch("/api/equipment").then(setEquipments).catch(() => {});
   }, []);
 
   function openCreate() {
@@ -45,6 +47,7 @@ export default function RoomListPage() {
       location: room.location || "",
       status: room.status,
       roomTypeId: room.roomType ? room.roomType.id : "",
+      equipmentIds: (room.equipment || []).map((e) => e.id),
     });
     setError("");
   }
@@ -90,7 +93,7 @@ export default function RoomListPage() {
   }
 
   return (
-    <div className="container">
+    <div className="container" style={{ maxWidth: 1100 }}>
       <p>
         Xin chào <b>{auth?.fullName}</b> ({auth?.role}){" "}
         <button onClick={handleLogout}>Đăng xuất</button>
@@ -101,6 +104,7 @@ export default function RoomListPage() {
       <p><Link to="/calendar">→ Lịch tuần của phòng</Link></p>
       {canManage && <p><Link to="/approvals">→ Duyệt đặt phòng</Link></p>}
       {canManage && <p><Link to="/stats">→ Thống kê</Link></p>}
+
       {error && <p className="error">{error}</p>}
 
       {canManage && !form && <p><button onClick={openCreate}>+ Thêm phòng</button></p>}
@@ -126,6 +130,19 @@ export default function RoomListPage() {
               <option value="MAINTENANCE">MAINTENANCE</option>
             </select>
           </p>
+          <p>
+            Thiết bị:{" "}
+            {equipments.map((eq) => (
+              <label key={eq.id} style={{ marginRight: 10 }}>
+                <input type="checkbox"
+                  checked={form.equipmentIds.includes(eq.id)}
+                  onChange={(e) => setField("equipmentIds", e.target.checked
+                    ? [...form.equipmentIds, eq.id]
+                    : form.equipmentIds.filter((x) => x !== eq.id))} />
+                {" "}{eq.name}
+              </label>
+            ))}
+          </p>
           <button type="submit">Lưu</button>{" "}
           <button type="button" onClick={() => setForm(null)}>Hủy</button>
         </form>
@@ -134,7 +151,7 @@ export default function RoomListPage() {
       <table>
         <thead>
           <tr>
-            <th>Mã phòng</th><th>Tên phòng</th><th>Loại</th><th>Sức chứa</th>
+            <th>Mã phòng</th><th>Tên phòng</th><th>Loại</th><th>Thiết bị</th><th>Sức chứa</th>
             <th>Vị trí</th><th>Trạng thái</th>{canManage && <th>Thao tác</th>}
           </tr>
         </thead>
@@ -143,6 +160,7 @@ export default function RoomListPage() {
             <tr key={r.id}>
               <td>{r.roomCode}</td><td>{r.name}</td>
               <td>{r.roomType ? r.roomType.name : ""}</td>
+              <td>{(r.equipment || []).map((e) => e.name).join(", ")}</td>
               <td>{r.capacity}</td><td>{r.location}</td><td>{r.status}</td>
               {canManage && (
                 <td>

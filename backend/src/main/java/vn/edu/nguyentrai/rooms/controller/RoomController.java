@@ -3,6 +3,7 @@ package vn.edu.nguyentrai.rooms.controller;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,9 @@ import vn.edu.nguyentrai.rooms.entity.Room;
 import vn.edu.nguyentrai.rooms.entity.RoomType;
 import vn.edu.nguyentrai.rooms.repository.RoomRepository;
 import vn.edu.nguyentrai.rooms.repository.RoomTypeRepository;
+import vn.edu.nguyentrai.rooms.repository.EquipmentRepository;
+
+
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -23,15 +27,24 @@ public class RoomController {
 
     private final RoomRepository roomRepository;
     private final RoomTypeRepository roomTypeRepository;
+    private final EquipmentRepository equipmentRepository;
 
-    public RoomController(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository) {
+    public RoomController(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
+                          EquipmentRepository equipmentRepository) {
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
+        this.equipmentRepository = equipmentRepository;
     }
 
     @GetMapping
-    public List<Room> getAll() {
-        return roomRepository.findAll();
+    public List<Room> getAll(@RequestParam(required = false) Integer minCapacity,
+                             @RequestParam(required = false) Long roomTypeId,
+                             @RequestParam(required = false) Long equipmentId) {
+        return roomRepository.findAll().stream()
+                .filter(r -> minCapacity == null || r.getCapacity() >= minCapacity)
+                .filter(r -> roomTypeId == null || (r.getRoomType() != null && r.getRoomType().getId().equals(roomTypeId)))
+                .filter(r -> equipmentId == null || r.getEquipment().stream().anyMatch(e -> e.getId().equals(equipmentId)))
+                .toList();
     }
 
     @GetMapping("/available")
@@ -90,6 +103,11 @@ public class RoomController {
             room.setRoomType(type);
         } else {
             room.setRoomType(null);
+        }
+
+        room.getEquipment().clear();
+        if (req.getEquipmentIds() != null) {
+            room.getEquipment().addAll(equipmentRepository.findAllById(req.getEquipmentIds()));
         }
     }
 }

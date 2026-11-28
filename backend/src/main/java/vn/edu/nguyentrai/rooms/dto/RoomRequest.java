@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.List;
 
 @Getter
 @Setter
@@ -27,4 +28,6 @@ public class RoomRequest {
     private String status = "ACTIVE";
 
     private Long roomTypeId;
+
+    private List<Long> equipmentIds;
 }
