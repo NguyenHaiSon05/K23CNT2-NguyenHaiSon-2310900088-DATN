@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/stats/**").hasAnyRole("ADMIN", "ROOM_MANAGER")
                         .requestMatchers(HttpMethod.GET, "/api/equipment/**").authenticated()
                         .requestMatchers("/api/equipment/**").hasAnyRole("ADMIN", "ROOM_MANAGER")
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

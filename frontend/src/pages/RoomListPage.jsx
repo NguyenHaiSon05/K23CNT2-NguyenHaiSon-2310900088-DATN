@@ -104,6 +104,7 @@ export default function RoomListPage() {
       <p><Link to="/calendar">→ Lịch tuần của phòng</Link></p>
       {canManage && <p><Link to="/approvals">→ Duyệt đặt phòng</Link></p>}
       {canManage && <p><Link to="/stats">→ Thống kê</Link></p>}
+      {auth?.role === "ADMIN" && <p><Link to="/users">→ Quản lý người dùng</Link></p>}
 
       {error && <p className="error">{error}</p>}
 
