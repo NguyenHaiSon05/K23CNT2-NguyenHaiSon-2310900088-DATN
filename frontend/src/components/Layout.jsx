@@ -21,6 +21,7 @@ export default function Layout() {
     { to: "/my-bookings", label: "Lịch của tôi", show: true },
     { to: "/calendar", label: "Lịch tuần", show: true },
     { to: "/approvals", label: "Duyệt đặt phòng", show: canManage },
+    { to: "/catalog", label: "Loại phòng & thiết bị", show: canManage },
     { to: "/stats", label: "Thống kê", show: canManage },
     { to: "/users", label: "Người dùng", show: role === "ADMIN" },
   ];
