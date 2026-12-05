@@ -1,13 +1,8 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { getAuth, logout } from "../api";
 import logo from "../assets/logo.png";
+import { ROLE_TEXT } from "../labels";
 
-const ROLE_TEXT = {
-  STUDENT: "Sinh viên",
-  LECTURER: "Giảng viên",
-  ROOM_MANAGER: "Quản lý phòng",
-  ADMIN: "Quản trị viên",
-};
 
 export default function Layout() {
   const auth = getAuth();

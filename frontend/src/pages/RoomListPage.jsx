@@ -132,8 +132,8 @@ export default function RoomListPage() {
               {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>{" "}
             <select value={form.status} onChange={(e) => setField("status", e.target.value)}>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="MAINTENANCE">MAINTENANCE</option>
+              <option value="ACTIVE">Đang hoạt động</option>
+              <option value="MAINTENANCE">Bảo trì</option>
             </select>
           </p>
           <p>

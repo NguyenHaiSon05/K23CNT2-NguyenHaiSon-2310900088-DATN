@@ -21,7 +21,16 @@ export default function StatsPage() {
       {error && <p className="error">{error}</p>}
       {stats && (
         <>
-          <p>Tổng số phòng: <b>{stats.totalRooms}</b> | Tổng lượt đặt: <b>{stats.totalBookings}</b></p>
+          <div className="mb-6 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg bg-white p-4 shadow-sm">
+              <p className="text-sm text-gray-500">Tổng số phòng</p>
+              <p className="text-3xl font-bold text-brand">{stats.totalRooms}</p>
+            </div>
+            <div className="rounded-lg bg-white p-4 shadow-sm">
+              <p className="text-sm text-gray-500">Tổng lượt đặt</p>
+              <p className="text-3xl font-bold text-brand">{stats.totalBookings}</p>
+            </div>
+          </div>
 
           <h3>Lượt đặt theo trạng thái</h3>
           <table>

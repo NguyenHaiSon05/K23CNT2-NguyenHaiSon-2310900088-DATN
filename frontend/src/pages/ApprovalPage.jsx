@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
+import { formatDate, formatTime } from "../labels";
 
 export default function ApprovalPage() {
   const [items, setItems] = useState([]);
@@ -41,12 +42,12 @@ export default function ApprovalPage() {
             <tr key={b.id}>
               <td>{b.roomCode}</td>
               <td>{b.fullName}</td>
-              <td>{b.bookingDate}</td>
-              <td>{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</td>
+              <td>{formatDate(b.bookingDate)}</td>
+              <td>{formatTime(b.startTime)} - {formatTime(b.endTime)}</td>
               <td>{b.purpose}</td>
               <td>
                 <button onClick={() => decide(b.id, "approve")}>Duyệt</button>{" "}
-                <button onClick={() => decide(b.id, "reject")}>Từ chối</button>
+                <button onClick={() => decide(b.id, "reject")} className="!bg-accent">Từ chối</button>
               </td>
             </tr>
           ))}

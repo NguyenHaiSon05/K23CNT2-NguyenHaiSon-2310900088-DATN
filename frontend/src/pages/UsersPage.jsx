@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
+import { Badge, ROLE_TEXT } from "../labels";
 
 const ROLES = ["STUDENT", "LECTURER", "ROOM_MANAGER", "ADMIN"];
 const EMPTY = { username: "", fullName: "", email: "", role: "STUDENT", password: "" };
@@ -95,7 +96,7 @@ export default function UsersPage() {
             onChange={(e) => setField("email", e.target.value)} /></p>
           <p>
             <select value={form.role} onChange={(e) => setField("role", e.target.value)}>
-              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+              {ROLES.map((r) => <option key={r} value={r}>{ROLE_TEXT[r]}</option>)}
             </select>
           </p>
           {!editingId && (
@@ -114,8 +115,8 @@ export default function UsersPage() {
         <tbody>
           {users.map((u) => (
             <tr key={u.id}>
-              <td>{u.username}</td><td>{u.fullName}</td><td>{u.email}</td><td>{u.role}</td>
-              <td>{u.active ? "Hoạt động" : "Đã khóa"}</td>
+              <td>{u.username}</td><td>{u.fullName}</td><td>{u.email}</td><td>{ROLE_TEXT[u.role] || u.role}</td>
+              <td>{u.active ? <Badge color="green">Hoạt động</Badge> : <Badge color="red">Đã khóa</Badge>}</td>
               <td>
                 <button onClick={() => openEdit(u)}>Sửa</button>{" "}
                 <button onClick={() => toggle(u)}>{u.active ? "Khóa" : "Mở khóa"}</button>{" "}

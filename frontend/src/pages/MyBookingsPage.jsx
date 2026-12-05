@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
+import { formatDate, formatTime } from "../labels";
 
 const STATUS_BADGE = {
   PENDING: <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">Chờ duyệt</span>,
@@ -48,8 +49,8 @@ export default function MyBookingsPage() {
           {items.map((b) => (
             <tr key={b.id}>
               <td>{b.roomCode}</td>
-              <td>{b.bookingDate.split("-").reverse().join("/")}</td>
-              <td>{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</td>
+              <td>{formatDate(b.bookingDate)}</td>
+              <td>{formatTime(b.startTime)} - {formatTime(b.endTime)}</td>
               <td>{b.purpose}</td>
               <td>{STATUS_BADGE[b.status] || b.status}</td>
               <td>
