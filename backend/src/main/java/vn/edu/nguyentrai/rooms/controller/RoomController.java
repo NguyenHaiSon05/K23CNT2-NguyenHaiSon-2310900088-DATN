@@ -18,6 +18,8 @@ import vn.edu.nguyentrai.rooms.entity.RoomType;
 import vn.edu.nguyentrai.rooms.repository.RoomRepository;
 import vn.edu.nguyentrai.rooms.repository.RoomTypeRepository;
 import vn.edu.nguyentrai.rooms.repository.EquipmentRepository;
+import vn.edu.nguyentrai.rooms.service.AuditService;
+import org.springframework.security.core.Authentication;
 
 
 
@@ -28,12 +30,14 @@ public class RoomController {
     private final RoomRepository roomRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final EquipmentRepository equipmentRepository;
+    private final AuditService auditService;
 
     public RoomController(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
-                          EquipmentRepository equipmentRepository) {
+                          EquipmentRepository equipmentRepository, AuditService auditService) {
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.equipmentRepository = equipmentRepository;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -66,24 +70,29 @@ public class RoomController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Room create(@Valid @RequestBody RoomRequest req) {
+    public Room create(@Valid @RequestBody RoomRequest req, Authentication auth) {
         Room room = new Room();
         applyRequest(room, req);
-        return roomRepository.save(room);
+        Room saved = roomRepository.save(room);
+        auditService.log(auth.getName(), "ROOM_CREATE", "Thêm phòng " + saved.getRoomCode());
+        return saved;
     }
 
     @PutMapping("/{id}")
-    public Room update(@PathVariable Long id, @Valid @RequestBody RoomRequest req) {
+    public Room update(@PathVariable Long id, @Valid @RequestBody RoomRequest req, Authentication auth) {
         Room room = findOrThrow(id);
         applyRequest(room, req);
-        return roomRepository.save(room);
+        Room saved = roomRepository.save(room);
+        auditService.log(auth.getName(), "ROOM_UPDATE", "Sửa phòng " + saved.getRoomCode());
+        return saved;
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        findOrThrow(id);
+    public void delete(@PathVariable Long id, Authentication auth) {
+        Room room = findOrThrow(id);
         roomRepository.deleteById(id);
+        auditService.log(auth.getName(), "ROOM_DELETE", "Xóa phòng " + room.getRoomCode());
     }
 
     private Room findOrThrow(Long id) {

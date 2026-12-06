@@ -28,13 +28,16 @@ public class BookingService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final AuditService auditService;
 
     public BookingService(BookingRepository bookingRepository, RoomRepository roomRepository,
-                          UserRepository userRepository, EmailService emailService) {
+                          UserRepository userRepository, EmailService emailService, AuditService auditService)
+    {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -78,6 +81,9 @@ public class BookingService {
         booking.setPurpose(req.getPurpose());
         booking.setStatus("STUDENT".equals(role) ? BookingStatus.PENDING : BookingStatus.APPROVED);
         Booking saved = bookingRepository.save(booking);
+        auditService.log(username, "BOOKING_CREATE", "Phòng " + room.getRoomCode() + " ngày "
+                + req.getBookingDate() + " " + req.getStartTime() + "-" + req.getEndTime()
+                + " (" + saved.getStatus() + ")");
         emailService.sendBookingMail(saved, saved.getStatus() == BookingStatus.PENDING
                 ? "Yêu cầu đặt phòng đã được ghi nhận, đang chờ duyệt"
                 : "Đặt phòng thành công");
@@ -95,7 +101,7 @@ public class BookingService {
     }
 
     @Transactional
-    public Booking decide(Long id, boolean approve) {
+    public Booking decide(Long id, boolean approve, String username) {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lượt đặt"));
         if (booking.getStatus() != BookingStatus.PENDING) {
@@ -103,6 +109,8 @@ public class BookingService {
         }
         booking.setStatus(approve ? BookingStatus.APPROVED : BookingStatus.REJECTED);
         Booking saved = bookingRepository.save(booking);
+        auditService.log(username, approve ? "BOOKING_APPROVE" : "BOOKING_REJECT",
+                "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
         emailService.sendBookingMail(saved, approve ? "Yêu cầu đặt phòng đã được duyệt"
                 : "Yêu cầu đặt phòng bị từ chối");
         return saved;
@@ -126,6 +134,9 @@ public class BookingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lượt đặt này không thể hủy");
         }
         booking.setStatus(BookingStatus.CANCELLED);
+        Booking saved = bookingRepository.save(booking);
+        auditService.log(username, "BOOKING_CANCEL",
+                "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
         return bookingRepository.save(booking);
     }
 

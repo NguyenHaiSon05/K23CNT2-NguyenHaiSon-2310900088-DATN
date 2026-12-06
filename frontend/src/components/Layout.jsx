@@ -20,6 +20,7 @@ export default function Layout() {
     { to: "/catalog", label: "Loại phòng & thiết bị", show: canManage },
     { to: "/stats", label: "Thống kê", show: canManage },
     { to: "/users", label: "Người dùng", show: role === "ADMIN" },
+    { to: "/audit", label: "Nhật ký", show: role === "ADMIN" },
   ];
 
   function handleLogout() {

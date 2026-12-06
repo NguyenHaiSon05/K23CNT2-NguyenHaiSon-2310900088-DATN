@@ -12,6 +12,7 @@ import StatsPage from "./pages/StatsPage";
 import UsersPage from "./pages/UsersPage";
 import CatalogPage from "./pages/CatalogPage";
 import MonthCalendarPage from "./pages/MonthCalendarPage";
+import AuditPage from "./pages/AuditPage";
 
 function PrivateRoute({ children }) {
   return getAuth() ? children : <Navigate to="/login" replace />;
@@ -32,6 +33,7 @@ function App() {
           <Route path="/users" element={<UsersPage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/calendar-month" element={<MonthCalendarPage />} />
+          <Route path="/audit" element={<AuditPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

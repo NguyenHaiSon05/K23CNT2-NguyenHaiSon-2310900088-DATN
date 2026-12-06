@@ -16,6 +16,7 @@ import vn.edu.nguyentrai.rooms.entity.Role;
 import vn.edu.nguyentrai.rooms.entity.User;
 import vn.edu.nguyentrai.rooms.repository.RoleRepository;
 import vn.edu.nguyentrai.rooms.repository.UserRepository;
+import vn.edu.nguyentrai.rooms.service.AuditService;
 
 @RestController
 @RequestMapping("/api/users")
@@ -24,11 +25,16 @@ public class UserController {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder encoder;
+    private final AuditService auditService;
 
-    public UserController(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder encoder) {
+    public UserController(UserRepository userRepository,
+                          RoleRepository roleRepository,
+                          PasswordEncoder encoder,
+                          AuditService auditService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.encoder = encoder;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -38,7 +44,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse create(@Valid @RequestBody UserRequest req) {
+    public UserResponse create(@Valid @RequestBody UserRequest req, Authentication auth) {
         if (req.getPassword() == null || req.getPassword().length() < 6) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải từ 6 ký tự");
         }
@@ -46,14 +52,18 @@ public class UserController {
         u.setUsername(req.getUsername().trim());
         u.setPassword(encoder.encode(req.getPassword()));
         apply(u, req);
-        return UserResponse.from(userRepository.save(u));
+        User saved = userRepository.save(u);
+        auditService.log(auth.getName(), "USER_CREATE", "Tạo tài khoản " + saved.getUsername());
+        return UserResponse.from(saved);
     }
 
     @PutMapping("/{id}")
-    public UserResponse update(@PathVariable Long id, @Valid @RequestBody UserRequest req) {
+    public UserResponse update(@PathVariable Long id, @Valid @RequestBody UserRequest req, Authentication auth) {
         User u = find(id);
         apply(u, req);
-        return UserResponse.from(userRepository.save(u));
+        User saved = userRepository.save(u);
+        auditService.log(auth.getName(), "USER_UPDATE", "Cập nhật tài khoản " + saved.getUsername());
+        return UserResponse.from(saved);
     }
 
     @PutMapping("/{id}/toggle-active")
@@ -63,14 +73,17 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể khóa chính tài khoản đang đăng nhập");
         }
         u.setActive(!u.isActive());
-        return UserResponse.from(userRepository.save(u));
+        User saved = userRepository.save(u);
+        auditService.log(auth.getName(), u.isActive() ? "USER_UNLOCK" : "USER_LOCK", "Tài khoản " + u.getUsername());
+        return UserResponse.from(saved);
     }
 
     @PutMapping("/{id}/reset-password")
-    public Map<String, String> resetPassword(@PathVariable Long id) {
+    public Map<String, String> resetPassword(@PathVariable Long id, Authentication auth) {
         User u = find(id);
         u.setPassword(encoder.encode("123456"));
         userRepository.save(u);
+        auditService.log(auth.getName(), "USER_RESET_PASSWORD", "Tài khoản " + u.getUsername());
         return Map.of("message", "Đã đặt lại mật khẩu về 123456");
     }
 

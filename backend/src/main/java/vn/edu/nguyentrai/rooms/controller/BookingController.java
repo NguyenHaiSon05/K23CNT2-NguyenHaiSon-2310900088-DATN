@@ -52,13 +52,13 @@ public class BookingController {
     }
 
     @PutMapping("/{id}/approve")
-    public BookingResponse approve(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.decide(id, true));
+    public BookingResponse approve(@PathVariable Long id, Authentication auth) {
+        return BookingResponse.from(bookingService.decide(id, true, auth.getName()));
     }
 
     @PutMapping("/{id}/reject")
-    public BookingResponse reject(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.decide(id, false));
+    public BookingResponse reject(@PathVariable Long id, Authentication auth) {
+        return BookingResponse.from(bookingService.decide(id, false, auth.getName()));
     }
 
     @PutMapping("/{id}/cancel")
