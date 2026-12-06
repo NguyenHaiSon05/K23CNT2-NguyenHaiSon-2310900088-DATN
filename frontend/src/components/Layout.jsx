@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { getAuth, logout } from "../api";
+import { apiFetch, getAuth, logout } from "../api";
 import logo from "../assets/logo.png";
 import { ROLE_TEXT } from "../labels";
 
@@ -9,6 +10,18 @@ export default function Layout() {
   const navigate = useNavigate();
   const role = auth?.role;
   const canManage = role === "ADMIN" || role === "ROOM_MANAGER";
+    const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    function load() {
+      apiFetch("/api/notifications/unread-count")
+        .then((d) => setUnread(d.count))
+        .catch(() => {});
+    }
+    load();
+    const timer = setInterval(load, 20000);   
+    return () => clearInterval(timer);
+  }, []);
 
   const links = [
     { to: "/", label: "Phòng", show: true },
@@ -50,11 +63,18 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            <span>{auth?.fullName} ({ROLE_TEXT[role] || role})</span>
-            <button onClick={handleLogout}
-              className="!bg-white !text-brand hover:!bg-gray-100">
-              Đăng xuất
-            </button>
+              <NavLink to="/notifications"
+                className="relative rounded px-3 py-1 hover:bg-brand-dark/70">
+                Thông báo
+                {unread > 0 && (
+                  <span className="ml-1 rounded-full bg-accent px-1.5 text-xs font-semibold">{unread}</span>
+                )}
+              </NavLink>
+              <span>{auth?.fullName} ({ROLE_TEXT[role] || role})</span>
+              <button onClick={handleLogout}
+                className="!bg-white !text-brand hover:!bg-gray-100">
+                Đăng xuất
+              </button>
           </div>
         </div>
       </header>

@@ -27,3 +27,10 @@ export function Badge({ color, children }) {
     <span className={"rounded-full px-2 py-0.5 text-xs " + colors[color]}>{children}</span>
   );
 }
+
+// "2026-12-08T09:30:15" -> "08/12/2026 09:30"
+export function formatDateTime(iso) {
+  if (!iso) return "";
+  const [date, time] = iso.split("T");
+  return date.split("-").reverse().join("/") + " " + time.slice(0, 5);
+}

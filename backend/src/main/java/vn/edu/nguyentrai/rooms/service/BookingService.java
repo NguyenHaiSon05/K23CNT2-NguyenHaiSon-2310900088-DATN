@@ -29,15 +29,17 @@ public class BookingService {
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     public BookingService(BookingRepository bookingRepository, RoomRepository roomRepository,
-                          UserRepository userRepository, EmailService emailService, AuditService auditService)
-    {
+                          UserRepository userRepository, EmailService emailService,
+                          AuditService auditService, NotificationService notificationService) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
         this.auditService = auditService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -84,6 +86,13 @@ public class BookingService {
         auditService.log(username, "BOOKING_CREATE", "Phòng " + room.getRoomCode() + " ngày "
                 + req.getBookingDate() + " " + req.getStartTime() + "-" + req.getEndTime()
                 + " (" + saved.getStatus() + ")");
+        if (saved.getStatus() == BookingStatus.PENDING) {
+            for (User m : userRepository.findByRoleNameIn(List.of("ROOM_MANAGER", "ADMIN"))) {
+                notificationService.notify(m, user.getFullName() + " đặt phòng " + room.getRoomCode()
+                        + " ngày " + req.getBookingDate() + " (" + req.getStartTime() + "-"
+                        + req.getEndTime() + "), đang chờ duyệt");
+            }
+        }
         emailService.sendBookingMail(saved, saved.getStatus() == BookingStatus.PENDING
                 ? "Yêu cầu đặt phòng đã được ghi nhận, đang chờ duyệt"
                 : "Đặt phòng thành công");
@@ -111,6 +120,8 @@ public class BookingService {
         Booking saved = bookingRepository.save(booking);
         auditService.log(username, approve ? "BOOKING_APPROVE" : "BOOKING_REJECT",
                 "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
+        notificationService.notify(booking.getUser(), "Yêu cầu đặt phòng " + booking.getRoom().getRoomCode()
+                + " ngày " + booking.getBookingDate() + (approve ? " đã được duyệt" : " bị từ chối"));
         emailService.sendBookingMail(saved, approve ? "Yêu cầu đặt phòng đã được duyệt"
                 : "Yêu cầu đặt phòng bị từ chối");
         return saved;
@@ -137,7 +148,11 @@ public class BookingService {
         Booking saved = bookingRepository.save(booking);
         auditService.log(username, "BOOKING_CANCEL",
                 "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
-        return bookingRepository.save(booking);
+        if (!isOwner) {
+            notificationService.notify(booking.getUser(), "Lượt đặt phòng " + booking.getRoom().getRoomCode()
+                    + " ngày " + booking.getBookingDate() + " đã bị quản lý hủy");
+        }
+        return saved;
     }
 
     @Transactional(readOnly = true)
