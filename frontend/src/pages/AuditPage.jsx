@@ -14,6 +14,7 @@ const ACTION_TEXT = {
   USER_LOCK: "Khóa tài khoản",
   USER_UNLOCK: "Mở khóa tài khoản",
   USER_RESET_PASSWORD: "Đặt lại mật khẩu",
+  PASSWORD_CHANGE: "Đổi mật khẩu",
 };
 
 function formatDateTime(iso) {

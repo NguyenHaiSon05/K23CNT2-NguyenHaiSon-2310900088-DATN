@@ -70,7 +70,9 @@ export default function Layout() {
                   <span className="ml-1 rounded-full bg-accent px-1.5 text-xs font-semibold">{unread}</span>
                 )}
               </NavLink>
-              <span>{auth?.fullName} ({ROLE_TEXT[role] || role})</span>
+              <NavLink to="/account" className="underline-offset-2 hover:underline">
+                {auth?.fullName} ({ROLE_TEXT[role] || role})
+              </NavLink>
               <button onClick={handleLogout}
                 className="!bg-white !text-brand hover:!bg-gray-100">
                 Đăng xuất

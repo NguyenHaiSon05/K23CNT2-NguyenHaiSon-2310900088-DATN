@@ -19,13 +19,19 @@ export default function RoomListPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [filter, setFilter] = useState({ minCapacity: "", roomTypeId: "", equipmentId: "" });
   const navigate = useNavigate();
   const auth = getAuth();
   const canManage = auth?.role === "ADMIN" || auth?.role === "ROOM_MANAGER";
 
-  async function loadRooms() {
+  async function loadRooms(f = filter) {
+    const params = new URLSearchParams();
+    if (f.minCapacity) params.append("minCapacity", f.minCapacity);
+    if (f.roomTypeId) params.append("roomTypeId", f.roomTypeId);
+    if (f.equipmentId) params.append("equipmentId", f.equipmentId);
+    const qs = params.toString();
     try {
-      setRooms(await apiFetch("/api/rooms"));
+      setRooms(await apiFetch("/api/rooms" + (qs ? "?" + qs : "")));
     } catch (err) {
       setError(err.message);
     }
@@ -154,6 +160,28 @@ export default function RoomListPage() {
         </form>
       )}
 
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-white p-3 shadow-sm">
+        <span className="text-sm font-medium">Lọc:</span>
+        <input type="number" min="1" placeholder="Sức chứa tối thiểu" value={filter.minCapacity}
+          onChange={(e) => setFilter({ ...filter, minCapacity: e.target.value })} className="w-44" />
+        <select value={filter.roomTypeId}
+          onChange={(e) => setFilter({ ...filter, roomTypeId: e.target.value })}>
+          <option value="">Mọi loại phòng</option>
+          {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <select value={filter.equipmentId}
+          onChange={(e) => setFilter({ ...filter, equipmentId: e.target.value })}>
+          <option value="">Mọi thiết bị</option>
+          {equipments.map((eq) => <option key={eq.id} value={eq.id}>{eq.name}</option>)}
+        </select>
+        <button onClick={() => loadRooms(filter)}>Lọc</button>
+        <button onClick={() => {
+          const empty = { minCapacity: "", roomTypeId: "", equipmentId: "" };
+          setFilter(empty);
+          loadRooms(empty);
+        }}>Xóa lọc</button>
+      </div>
+
       <table>
         <thead>
           <tr>
@@ -162,6 +190,7 @@ export default function RoomListPage() {
           </tr>
         </thead>
         <tbody>
+          {rooms.length === 0 && <tr><td colSpan={8}>Không có phòng phù hợp</td></tr>}
           {rooms.map((r) => (
             <tr key={r.id}>
               <td>{r.roomCode}</td><td>{r.name}</td>
