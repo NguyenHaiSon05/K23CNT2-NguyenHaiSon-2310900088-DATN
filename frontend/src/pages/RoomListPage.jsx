@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { apiFetch, getAuth, logout } from "../api";
+import { apiFetch, getAuth } from "../api";
 
 const EMPTY_FORM = {
   roomCode: "", name: "", capacity: 30, location: "", status: "ACTIVE",
@@ -8,8 +7,8 @@ const EMPTY_FORM = {
 };
 
 const ROOM_STATUS = {
-  ACTIVE: <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">Đang hoạt động</span>,
-  MAINTENANCE: <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">Bảo trì</span>,
+  ACTIVE: <span className="whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">Đang hoạt động</span>,
+  MAINTENANCE: <span className="whitespace-nowrap rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">Bảo trì</span>,
 };
 
 export default function RoomListPage() {
@@ -20,7 +19,6 @@ export default function RoomListPage() {
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState({ minCapacity: "", roomTypeId: "", equipmentId: "" });
-  const navigate = useNavigate();
   const auth = getAuth();
   const canManage = auth?.role === "ADMIN" || auth?.role === "ROOM_MANAGER";
 
@@ -94,32 +92,18 @@ export default function RoomListPage() {
     }
   }
 
-  function handleLogout() {
-    logout();
-    navigate("/login");
-  }
-
   function setField(name, value) {
     setForm((f) => ({ ...f, [name]: value }));
   }
 
   return (
-    <div className="container" style={{ maxWidth: 1100 }}>
-      <p>
-        Xin chào <b>{auth?.fullName}</b> ({auth?.role}){" "}
-        <button onClick={handleLogout}>Đăng xuất</button>
-      </p>
-      <h1>RoomS - Danh sách phòng</h1>
-      <p><Link to="/booking">→ Tìm phòng trống và đặt phòng</Link></p>
-      <p><Link to="/my-bookings">→ Lịch đặt phòng của tôi</Link></p>
-      <p><Link to="/calendar">→ Lịch tuần của phòng</Link></p>
-      {canManage && <p><Link to="/approvals">→ Duyệt đặt phòng</Link></p>}
-      {canManage && <p><Link to="/stats">→ Thống kê</Link></p>}
-      {auth?.role === "ADMIN" && <p><Link to="/users">→ Quản lý người dùng</Link></p>}
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="!mb-0">Danh sách phòng</h1>
+        {canManage && !form && <button onClick={openCreate}>+ Thêm phòng</button>}
+      </div>
 
       {error && <p className="error">{error}</p>}
-
-      {canManage && !form && <p><button onClick={openCreate}>+ Thêm phòng</button></p>}
 
       {form && (
         <form onSubmit={handleSave} style={{ border: "1px solid #ccc", padding: 12, marginBottom: 16 }}>
@@ -196,11 +180,13 @@ export default function RoomListPage() {
               <td>{r.roomCode}</td><td>{r.name}</td>
               <td>{r.roomType ? r.roomType.name : ""}</td>
               <td>{(r.equipment || []).map((e) => e.name).join(", ")}</td>
-              <td>{r.capacity}</td><td>{r.location}</td><td>{ROOM_STATUS[r.status] || r.status}</td>
+              <td>{r.capacity}</td>
+              <td className="whitespace-nowrap">{r.location}</td>
+              <td>{ROOM_STATUS[r.status] || r.status}</td>
               {canManage && (
-                <td>
+                <td className="whitespace-nowrap">
                   <button onClick={() => openEdit(r)}>Sửa</button>{" "}
-                  <button onClick={() => handleDelete(r)}>Xóa</button>
+                  <button className="!bg-accent hover:!bg-red-800" onClick={() => handleDelete(r)}>Xóa</button>
                 </td>
               )}
             </tr>

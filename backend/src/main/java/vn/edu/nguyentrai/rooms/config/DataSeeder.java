@@ -16,10 +16,10 @@ public class DataSeeder {
     @Bean
     CommandLineRunner seedUsers(UserRepository userRepo, RoleRepository roleRepo, PasswordEncoder encoder) {
         return args -> {
-            createIfMissing(userRepo, roleRepo, encoder, "admin", "Quản trị viên", "admin@nguyentrai.edu.vn", "ADMIN");
-            createIfMissing(userRepo, roleRepo, encoder, "quanly", "Quản lý phòng", "quanly@nguyentrai.edu.vn", "ROOM_MANAGER");
-            createIfMissing(userRepo, roleRepo, encoder, "giangvien", "Giảng viên Demo", "giangvien@nguyentrai.edu.vn", "LECTURER");
-            createIfMissing(userRepo, roleRepo, encoder, "sinhvien", "Sinh viên Demo", "sinhvien@nguyentrai.edu.vn", "STUDENT");
+            createIfMissing(userRepo, roleRepo, encoder, "admin", "Nguyễn Văn An", "admin@nguyentrai.edu.vn", "ADMIN");
+            createIfMissing(userRepo, roleRepo, encoder, "quanly", "Trần Thị Bình", "quanly@nguyentrai.edu.vn", "ROOM_MANAGER");
+            createIfMissing(userRepo, roleRepo, encoder, "giangvien", "Lê Minh Châu", "giangvien@nguyentrai.edu.vn", "LECTURER");
+            createIfMissing(userRepo, roleRepo, encoder, "sinhvien", "Phạm Quốc Dũng", "sinhvien@nguyentrai.edu.vn", "STUDENT");
         };
     }
 
