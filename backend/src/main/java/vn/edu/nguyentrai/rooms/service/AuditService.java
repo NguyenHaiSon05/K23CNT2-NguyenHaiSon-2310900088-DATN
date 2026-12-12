@@ -1,6 +1,9 @@
 package vn.edu.nguyentrai.rooms.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import vn.edu.nguyentrai.rooms.entity.AuditLog;
 import vn.edu.nguyentrai.rooms.repository.AuditLogRepository;
@@ -20,5 +23,10 @@ public class AuditService {
         l.setAction(action);
         l.setDetail(detail);
         repo.save(l);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuditLog> latest() {
+        return repo.findTop200ByOrderByCreatedAtDesc();
     }
 }

@@ -111,7 +111,7 @@ public class BookingService {
 
     @Transactional
     public Booking decide(Long id, boolean approve, String username) {
-        Booking booking = bookingRepository.findById(id)
+        Booking booking = bookingRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lượt đặt"));
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ xử lý được lượt đang chờ duyệt");
@@ -129,7 +129,7 @@ public class BookingService {
 
     @Transactional
     public Booking cancel(Long id, String username) {
-        Booking booking = bookingRepository.findById(id)
+        Booking booking = bookingRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lượt đặt"));
 
         User actor = userRepository.findByUsername(username)

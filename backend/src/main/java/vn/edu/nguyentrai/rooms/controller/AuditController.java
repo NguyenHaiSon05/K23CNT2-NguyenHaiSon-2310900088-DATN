@@ -6,21 +6,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import vn.edu.nguyentrai.rooms.entity.AuditLog;
-import vn.edu.nguyentrai.rooms.repository.AuditLogRepository;
+import vn.edu.nguyentrai.rooms.dto.AuditLogResponse;
+import vn.edu.nguyentrai.rooms.service.AuditService;
 
 @RestController
 @RequestMapping("/api/audit-logs")
 public class AuditController {
 
-    private final AuditLogRepository repo;
+    private final AuditService auditService;
 
-    public AuditController(AuditLogRepository repo) {
-        this.repo = repo;
+    public AuditController(AuditService auditService) {
+        this.auditService = auditService;
     }
 
     @GetMapping
-    public List<AuditLog> latest() {
-        return repo.findTop200ByOrderByCreatedAtDesc();
+    public List<AuditLogResponse> latest() {
+        return auditService.latest().stream()
+                .map(AuditLogResponse::from).toList();
     }
 }

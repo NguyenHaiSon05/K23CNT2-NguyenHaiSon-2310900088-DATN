@@ -6,7 +6,7 @@ import java.util.Map;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import vn.edu.nguyentrai.rooms.entity.Notification;
+import vn.edu.nguyentrai.rooms.dto.NotificationResponse;
 import vn.edu.nguyentrai.rooms.service.NotificationService;
 
 @RestController
@@ -20,8 +20,9 @@ public class NotificationController {
     }
 
     @GetMapping
-    public List<Notification> mine(Authentication auth) {
-        return service.mine(auth.getName());
+    public List<NotificationResponse> mine(Authentication auth) {
+        return service.mine(auth.getName()).stream()
+                .map(NotificationResponse::from).toList();
     }
 
     @GetMapping("/unread-count")

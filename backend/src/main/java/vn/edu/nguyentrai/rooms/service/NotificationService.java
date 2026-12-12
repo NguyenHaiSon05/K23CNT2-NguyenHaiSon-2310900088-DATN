@@ -50,8 +50,6 @@ public class NotificationService {
 
     @Transactional
     public void markAllRead(String username) {
-        List<Notification> list = repo.findTop50ByUserUsernameOrderByCreatedAtDesc(username);
-        list.forEach(n -> n.setSeen(true));
-        repo.saveAll(list);
+        repo.markAllSeenByUserUsername(username);
     }
 }
