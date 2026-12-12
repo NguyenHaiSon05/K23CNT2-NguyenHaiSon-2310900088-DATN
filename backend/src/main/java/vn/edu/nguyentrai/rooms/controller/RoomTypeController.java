@@ -3,54 +3,49 @@ package vn.edu.nguyentrai.rooms.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+import vn.edu.nguyentrai.rooms.dto.RoomTypeResponse;
 import vn.edu.nguyentrai.rooms.entity.RoomType;
-import vn.edu.nguyentrai.rooms.repository.RoomTypeRepository;
+import vn.edu.nguyentrai.rooms.service.RoomTypeService;
 
 @RestController
 @RequestMapping("/api/room-types")
 public class RoomTypeController {
 
-    private final RoomTypeRepository repo;
+    private final RoomTypeService roomTypeService;
 
-    public RoomTypeController(RoomTypeRepository repo) {
-        this.repo = repo;
+    public RoomTypeController(RoomTypeService roomTypeService) {
+        this.roomTypeService = roomTypeService;
     }
 
     @GetMapping
-    public List<RoomType> getAll() {
-        return repo.findAll();
+    public List<RoomTypeResponse> getAll() {
+        return roomTypeService.getAll();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RoomType create(@RequestBody RoomType req) {
-        RoomType t = new RoomType();
-        apply(t, req);
-        return repo.save(t);
+    public RoomTypeResponse create(@RequestBody RoomType request) {
+        return roomTypeService.create(request);
     }
 
     @PutMapping("/{id}")
-    public RoomType update(@PathVariable Long id, @RequestBody RoomType req) {
-        RoomType t = repo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy loại phòng"));
-        apply(t, req);
-        return repo.save(t);
+    public RoomTypeResponse update(@PathVariable Long id, @RequestBody RoomType request) {
+        return roomTypeService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        repo.deleteById(id);   // đang có phòng dùng loại này thì vi phạm khóa ngoại -> 409
-    }
-
-    private void apply(RoomType t, RoomType req) {
-        if (req.getName() == null || req.getName().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên loại phòng không được để trống");
-        }
-        t.setName(req.getName().trim());
-        t.setDescription(req.getDescription());
+        roomTypeService.delete(id);
     }
 }
