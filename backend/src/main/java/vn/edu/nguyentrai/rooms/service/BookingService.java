@@ -109,6 +109,22 @@ public class BookingService {
         return bookingRepository.findByStatusOrderByBookingDateAscStartTimeAsc(status);
     }
 
+    @Transactional(readOnly = true)
+    public List<Booking> findForManagement(LocalDate fromDate, LocalDate toDate, Long roomId,
+                                          BookingStatus status, String requester) {
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ngày bắt đầu không được sau ngày kết thúc");
+        }
+
+        String requesterFilter = requester == null ? null : requester.trim();
+        if (requesterFilter != null && requesterFilter.isEmpty()) {
+            requesterFilter = null;
+        }
+
+        return bookingRepository.findForManagement(fromDate, toDate, roomId, status, requesterFilter);
+    }
+
     @Transactional
     public Booking decide(Long id, boolean approve, String username) {
         Booking booking = bookingRepository.findByIdForUpdate(id)
@@ -128,7 +144,7 @@ public class BookingService {
     }
 
     @Transactional
-    public Booking cancel(Long id, String username) {
+    public Booking cancel(Long id, String username, String reason) {
         Booking booking = bookingRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lượt đặt"));
 
@@ -144,13 +160,26 @@ public class BookingService {
         if (booking.getStatus() != BookingStatus.PENDING && booking.getStatus() != BookingStatus.APPROVED) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lượt đặt này không thể hủy");
         }
+
+        LocalDate today = LocalDate.now();
+        boolean bookingHasStarted = booking.getBookingDate().isBefore(today)
+                || (booking.getBookingDate().isEqual(today)
+                && !booking.getStartTime().isAfter(LocalTime.now()));
+        if (bookingHasStarted) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Không thể hủy lượt đặt đã đến giờ bắt đầu hoặc đã qua");
+        }
+
         booking.setStatus(BookingStatus.CANCELLED);
+        booking.setCancellationReason(reason.trim());
         Booking saved = bookingRepository.save(booking);
         auditService.log(username, "BOOKING_CANCEL",
-                "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
+                "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của "
+                        + booking.getUser().getUsername() + " đã hủy; lý do được lưu trong lượt đặt");
         if (!isOwner) {
             notificationService.notify(booking.getUser(), "Lượt đặt phòng " + booking.getRoom().getRoomCode()
-                    + " ngày " + booking.getBookingDate() + " đã bị quản lý hủy");
+                    + " ngày " + booking.getBookingDate()
+                    + " đã bị quản lý hủy. Mở Lịch của tôi để xem lý do.");
         }
         return saved;
     }

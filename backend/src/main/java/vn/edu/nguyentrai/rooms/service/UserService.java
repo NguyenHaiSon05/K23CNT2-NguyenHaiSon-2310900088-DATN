@@ -64,9 +64,14 @@ public class UserService {
         Role role = roleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vai trò không tồn tại"));
 
+        boolean credentialsChanged = !user.getEmail().equals(request.getEmail().trim())
+                || !user.getRole().getName().equals(role.getName());
         user.setFullName(request.getFullName().trim());
         user.setEmail(request.getEmail().trim());
         user.setRole(role);
+        if (credentialsChanged) {
+            user.setTokenVersion(user.getTokenVersion() + 1);
+        }
 
         User saved = userRepository.save(user);
         auditService.log(actorUsername, "USER_UPDATE", "Cập nhật tài khoản " + saved.getUsername());
@@ -84,6 +89,7 @@ public class UserService {
         }
 
         user.setActive(!user.isActive());
+        user.setTokenVersion(user.getTokenVersion() + 1);
         User saved = userRepository.save(user);
         auditService.log(actorUsername, saved.isActive() ? "USER_UNLOCK" : "USER_LOCK",
                 "Tài khoản " + saved.getUsername());
@@ -96,6 +102,7 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
 
         user.setPassword(passwordEncoder.encode("123456"));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
         auditService.log(actorUsername, "USER_RESET_PASSWORD", "Tài khoản " + user.getUsername());
         return Map.of("message", "Đã đặt lại mật khẩu về 123456");

@@ -39,6 +39,23 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("""
         select b from Booking b
+        where (:fromDate is null or b.bookingDate >= :fromDate)
+          and (:toDate is null or b.bookingDate <= :toDate)
+          and (:roomId is null or b.room.id = :roomId)
+          and (:status is null or b.status = :status)
+          and (:requester is null
+               or lower(b.user.username) like lower(concat('%', :requester, '%'))
+               or lower(b.user.fullName) like lower(concat('%', :requester, '%')))
+        order by b.bookingDate desc, b.startTime desc
+        """)
+    List<Booking> findForManagement(@Param("fromDate") LocalDate fromDate,
+                                    @Param("toDate") LocalDate toDate,
+                                    @Param("roomId") Long roomId,
+                                    @Param("status") BookingStatus status,
+                                    @Param("requester") String requester);
+
+    @Query("""
+        select b from Booking b
         where b.room.id = :roomId
           and b.bookingDate between :from and :to
           and b.status in :statuses

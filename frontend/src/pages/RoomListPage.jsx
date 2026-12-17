@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch, getAuth } from "../api";
 
 const EMPTY_FORM = {
@@ -18,6 +18,7 @@ export default function RoomListPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const formRef = useRef(null);
   const [filter, setFilter] = useState({ minCapacity: "", roomTypeId: "", equipmentId: "" });
   const auth = getAuth();
   const canManage = auth?.role === "ADMIN" || auth?.role === "ROOM_MANAGER";
@@ -59,6 +60,9 @@ export default function RoomListPage() {
       equipmentIds: (room.equipment || []).map((e) => e.id),
     });
     setError("");
+    window.requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   async function handleSave(e) {
@@ -106,7 +110,7 @@ export default function RoomListPage() {
       {error && <p className="error">{error}</p>}
 
       {form && (
-        <form onSubmit={handleSave} style={{ border: "1px solid #ccc", padding: 12, marginBottom: 16 }}>
+        <form ref={formRef} onSubmit={handleSave} style={{ border: "1px solid #ccc", padding: 12, marginBottom: 16 }}>
           <h3>{editingId ? "Sửa phòng" : "Thêm phòng"}</h3>
           <p><input placeholder="Mã phòng" value={form.roomCode}
             onChange={(e) => setField("roomCode", e.target.value)} /></p>

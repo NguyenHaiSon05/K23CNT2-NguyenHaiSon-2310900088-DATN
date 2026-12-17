@@ -33,6 +33,9 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "token_version", nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private long tokenVersion = 0;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;

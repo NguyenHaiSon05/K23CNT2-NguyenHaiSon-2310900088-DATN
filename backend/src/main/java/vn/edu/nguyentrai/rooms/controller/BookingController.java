@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import vn.edu.nguyentrai.rooms.dto.BookingCancelRequest;
 import vn.edu.nguyentrai.rooms.dto.BookingRequest;
 import vn.edu.nguyentrai.rooms.dto.BookingResponse;
 import vn.edu.nguyentrai.rooms.entity.BookingStatus;
@@ -42,6 +43,17 @@ public class BookingController {
                 .map(BookingResponse::from).toList();
     }
 
+    @GetMapping("/manage")
+    public List<BookingResponse> manage(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) Long roomId,
+            @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) String requester) {
+        return bookingService.findForManagement(from, to, roomId, status, requester).stream()
+                .map(BookingResponse::from).toList();
+    }
+
     @GetMapping("/calendar")
     public List<BookingResponse> calendar(
             @RequestParam Long roomId,
@@ -62,7 +74,8 @@ public class BookingController {
     }
 
     @PutMapping("/{id}/cancel")
-    public BookingResponse cancel(@PathVariable Long id, Authentication auth) {
-        return BookingResponse.from(bookingService.cancel(id, auth.getName()));
+    public BookingResponse cancel(@PathVariable Long id, @Valid @RequestBody BookingCancelRequest request,
+                                  Authentication auth) {
+        return BookingResponse.from(bookingService.cancel(id, auth.getName(), request.getReason()));
     }
 }

@@ -40,6 +40,9 @@ public class Booking {
     @Column(length = 255)
     private String purpose;
 
+    @Column(name = "cancellation_reason", length = 255)
+    private String cancellationReason;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private BookingStatus status = BookingStatus.PENDING;

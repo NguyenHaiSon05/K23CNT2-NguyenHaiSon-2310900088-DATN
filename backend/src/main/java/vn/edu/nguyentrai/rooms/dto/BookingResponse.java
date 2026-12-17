@@ -21,12 +21,13 @@ public class BookingResponse {
     private LocalTime endTime;
     private String purpose;
     private String status;
+    private String cancellationReason;
 
     public static BookingResponse from(Booking b) {
         return new BookingResponse(
                 b.getId(), b.getRoom().getId(), b.getRoom().getRoomCode(), b.getRoom().getName(),
                 b.getUser().getUsername(), b.getUser().getFullName(),
                 b.getBookingDate(), b.getStartTime(), b.getEndTime(),
-                b.getPurpose(), b.getStatus().name());
+                b.getPurpose(), b.getStatus().name(), b.getCancellationReason());
     }
 }

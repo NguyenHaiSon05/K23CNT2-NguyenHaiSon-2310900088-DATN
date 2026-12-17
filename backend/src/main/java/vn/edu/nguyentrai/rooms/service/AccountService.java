@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import vn.edu.nguyentrai.rooms.dto.ChangePasswordRequest;
+import vn.edu.nguyentrai.rooms.dto.UserResponse;
 import vn.edu.nguyentrai.rooms.entity.User;
 import vn.edu.nguyentrai.rooms.repository.UserRepository;
 
@@ -23,6 +24,13 @@ public class AccountService {
         this.auditService = auditService;
     }
 
+    @Transactional(readOnly = true)
+    public UserResponse getProfile(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
+        return UserResponse.from(user);
+    }
+
     @Transactional
     public void changePassword(String username, ChangePasswordRequest req) {
         User user = userRepository.findByUsername(username)
@@ -36,6 +44,7 @@ public class AccountService {
         }
 
         user.setPassword(passwordEncoder.encode(req.getNewPassword()));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
         auditService.log(user.getUsername(), "PASSWORD_CHANGE", "Tự đổi mật khẩu");
     }

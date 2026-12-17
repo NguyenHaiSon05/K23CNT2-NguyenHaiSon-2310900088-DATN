@@ -34,3 +34,27 @@ export function formatDateTime(iso) {
   const [date, time] = iso.split("T");
   return date.split("-").reverse().join("/") + " " + time.slice(0, 5);
 }
+
+export function canCancelBooking(booking) {
+  if (!booking || !["PENDING", "APPROVED"].includes(booking.status)) return false;
+  const [year, month, day] = booking.bookingDate.split("-").map(Number);
+  const [hour, minute, second = 0] = booking.startTime.split(":").map(Number);
+  const startTime = new Date(year, month - 1, day, hour, minute, second);
+  return !Number.isNaN(startTime.getTime()) && startTime.getTime() > Date.now();
+}
+
+export function promptCancellationReason() {
+  const answer = window.prompt("Nhập lý do hủy lượt đặt (bắt buộc, tối đa 255 ký tự):");
+  if (answer === null) return null;
+
+  const reason = answer.trim();
+  if (!reason) {
+    window.alert("Bạn cần nhập lý do hủy.");
+    return null;
+  }
+  if (reason.length > 255) {
+    window.alert("Lý do hủy không được vượt quá 255 ký tự.");
+    return null;
+  }
+  return reason;
+}

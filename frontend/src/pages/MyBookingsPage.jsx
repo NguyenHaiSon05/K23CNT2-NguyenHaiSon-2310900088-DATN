@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
-import { formatDate, formatTime } from "../labels";
+import { canCancelBooking, formatDate, formatTime, promptCancellationReason } from "../labels";
 
 const STATUS_BADGE = {
   PENDING: <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">Chờ duyệt</span>,
@@ -25,10 +25,15 @@ export default function MyBookingsPage() {
   useEffect(() => { load(); }, []);
 
   async function handleCancel(b) {
-    if (!window.confirm("Hủy đặt phòng " + b.roomCode + " ngày " + b.bookingDate + "?")) return;
+    const reason = promptCancellationReason();
+    if (reason === null) return;
+    if (!window.confirm(`Hủy đặt phòng ${b.roomCode} ngày ${formatDate(b.bookingDate)}?\nLý do: ${reason}`)) return;
     setError("");
     try {
-      await apiFetch(`/api/bookings/${b.id}/cancel`, { method: "PUT" });
+      await apiFetch(`/api/bookings/${b.id}/cancel`, {
+        method: "PUT",
+        body: JSON.stringify({ reason }),
+      });
       load();
     } catch (err) {
       setError(err.message);
@@ -42,10 +47,10 @@ export default function MyBookingsPage() {
       {error && <p className="error">{error}</p>}
       <table>
         <thead>
-          <tr><th>Phòng</th><th>Ngày</th><th>Giờ</th><th>Mục đích</th><th>Trạng thái</th><th></th></tr>
+          <tr><th>Phòng</th><th>Ngày</th><th>Giờ</th><th>Mục đích</th><th>Trạng thái</th><th>Lý do hủy</th><th></th></tr>
         </thead>
         <tbody>
-          {items.length === 0 && <tr><td colSpan={6}>Bạn chưa có lượt đặt nào</td></tr>}
+          {items.length === 0 && <tr><td colSpan={7}>Bạn chưa có lượt đặt nào</td></tr>}
           {items.map((b) => (
             <tr key={b.id}>
               <td>{b.roomCode}</td>
@@ -53,10 +58,13 @@ export default function MyBookingsPage() {
               <td>{formatTime(b.startTime)} - {formatTime(b.endTime)}</td>
               <td>{b.purpose}</td>
               <td>{STATUS_BADGE[b.status] || b.status}</td>
+              <td>{b.cancellationReason || "—"}</td>
               <td>
-                {(b.status === "PENDING" || b.status === "APPROVED") && (
+                {canCancelBooking(b) ? (
                   <button onClick={() => handleCancel(b)}>Hủy</button>
-                )}
+                ) : (b.status === "PENDING" || b.status === "APPROVED") ? (
+                  <span className="text-xs text-gray-500">Đã đến giờ bắt đầu</span>
+                ) : "—"}
               </td>
             </tr>
           ))}

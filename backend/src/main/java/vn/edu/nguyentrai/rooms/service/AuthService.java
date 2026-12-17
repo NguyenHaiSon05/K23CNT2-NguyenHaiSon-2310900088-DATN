@@ -37,7 +37,7 @@ public class AuthService {
         }
 
         String role = user.getRole().getName();
-        String token = jwtUtil.generateToken(user.getUsername(), role);
+        String token = jwtUtil.generateToken(user.getUsername(), role, user.getTokenVersion());
         auditService.log(user.getUsername(), "LOGIN", "Đăng nhập thành công");
         return Optional.of(new LoginResponse(token, user.getUsername(), user.getFullName(), role));
     }

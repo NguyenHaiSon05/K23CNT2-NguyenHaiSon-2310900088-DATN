@@ -25,6 +25,7 @@ export default function Layout() {
   const links = [
     { to: "/", label: "Phòng", show: true },
     { to: "/booking", label: "Đặt phòng", show: true },
+    { to: "/booking-management", label: "Tất cả lượt đặt", show: canManage },
     { to: "/my-bookings", label: "Lịch của tôi", show: true },
     { to: "/calendar", label: "Lịch tuần", show: true },
     { to: "/calendar-month", label: "Lịch tháng", show: true },
@@ -47,7 +48,7 @@ export default function Layout() {
           <Link to="/" className="flex items-center gap-2">
             <img src={logo} alt="Đại học Nguyễn Trãi" className="h-11 w-11 rounded-full bg-white object-contain" />
             <span className="leading-tight">
-              <span className="block text-lg font-bold">RoomS</span>
+              <span className="block text-lg font-bold">RoomS Đại Học Nguyễn Trãi</span>
               <span className="block text-xs opacity-90">Quản lý sử dụng phòng</span>
             </span>
           </Link>

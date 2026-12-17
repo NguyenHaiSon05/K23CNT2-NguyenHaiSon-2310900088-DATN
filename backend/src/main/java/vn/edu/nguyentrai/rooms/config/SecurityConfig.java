@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/rooms/**").hasAnyRole("ADMIN", "ROOM_MANAGER")
                         .requestMatchers("/api/bookings/pending", "/api/bookings/*/approve", "/api/bookings/*/reject")
                         .hasAnyRole("ADMIN", "ROOM_MANAGER")
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/manage").hasAnyRole("ADMIN", "ROOM_MANAGER")
                         .requestMatchers("/api/stats/**").hasAnyRole("ADMIN", "ROOM_MANAGER")
                         .requestMatchers(HttpMethod.GET, "/api/equipment/**").authenticated()
                         .requestMatchers("/api/equipment/**").hasAnyRole("ADMIN", "ROOM_MANAGER")
