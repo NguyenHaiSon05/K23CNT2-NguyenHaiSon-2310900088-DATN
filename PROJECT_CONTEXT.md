@@ -1,8 +1,5 @@
 # HỒ SƠ ĐỒ ÁN RoomS (bản cập nhật 14/12/2026)
 
-> Dán toàn bộ file này vào đầu chat mới (hoặc tải vào project knowledge), rồi nói rõ cần viết chương nào.
-> Lưu ý cho người viết báo cáo: chỉ mô tả những gì đã làm. Phần chưa làm ghi là "hướng phát triển".
-> Các mục đánh dấu (*) là phần sinh viên cần tự xác nhận lại trên máy trước khi đưa vào báo cáo.
 
 ## 1. Thông tin chung
 - Đề tài: Xây dựng hệ thống quản lý sử dụng phòng của Trường Đại học Nguyễn Trãi (RoomS)
