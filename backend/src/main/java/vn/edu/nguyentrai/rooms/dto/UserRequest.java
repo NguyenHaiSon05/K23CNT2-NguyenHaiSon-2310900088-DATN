@@ -2,6 +2,7 @@ package vn.edu.nguyentrai.rooms.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +10,7 @@ import lombok.Setter;
 @Setter
 public class UserRequest {
     @NotBlank(message = "Tên đăng nhập không được để trống")
+    @Size(max = 50, message = "Tên đăng nhập không được vượt quá 50 ký tự")
     private String username;
 
     @NotBlank(message = "Họ tên không được để trống")

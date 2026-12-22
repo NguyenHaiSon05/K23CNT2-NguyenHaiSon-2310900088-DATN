@@ -25,7 +25,10 @@ public class DataSeeder {
 
     private void createIfMissing(UserRepository userRepo, RoleRepository roleRepo, PasswordEncoder encoder,
                                  String username, String fullName, String email, String roleName) {
-        if (userRepo.findByUsername(username).isPresent()) return;
+        // A seeded account may have had its username changed by an administrator.
+        // Its unique email still identifies the existing account, so do not recreate
+        // the original demo username when the application starts again.
+        if (userRepo.findByUsername(username).isPresent() || userRepo.existsByEmailIgnoreCase(email)) return;
         Role role = roleRepo.findByName(roleName)
                 .orElseGet(() -> roleRepo.save(new Role(null, roleName)));
         User u = new User();

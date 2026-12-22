@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiFetch } from "../api";
+import { apiFetch, getAuth, logout } from "../api";
 import { Badge, ROLE_TEXT } from "../labels";
 
 const ROLES = ["STUDENT", "LECTURER", "ROOM_MANAGER", "ADMIN"];
@@ -44,7 +44,20 @@ export default function UsersPage() {
     setError(""); setMessage("");
     try {
       if (editingId) {
-        await apiFetch("/api/users/" + editingId, { method: "PUT", body: JSON.stringify(form) });
+        const targetUser = users.find((user) => user.id === editingId);
+        const currentAuth = getAuth();
+        const editingCurrentUser = currentAuth?.username === targetUser?.username;
+        const updatedUser = await apiFetch("/api/users/" + editingId, {
+          method: "PUT",
+          body: JSON.stringify(form),
+        });
+
+        if (editingCurrentUser && updatedUser.username !== currentAuth.username) {
+          logout();
+          window.alert("Tên đăng nhập đã được đổi. Vui lòng đăng nhập lại bằng tên mới.");
+          window.location.href = "/login";
+          return;
+        }
       } else {
         await apiFetch("/api/users", { method: "POST", body: JSON.stringify(form) });
       }
@@ -88,8 +101,9 @@ export default function UsersPage() {
       {form && (
         <form onSubmit={handleSave} style={{ border: "1px solid #ccc", padding: 12, marginBottom: 16 }}>
           <h3>{editingId ? "Sửa người dùng" : "Thêm người dùng"}</h3>
-          <p><input placeholder="Tên đăng nhập" value={form.username} disabled={!!editingId}
+          <p><input placeholder="Tên đăng nhập" value={form.username} required maxLength={50}
             onChange={(e) => setField("username", e.target.value)} /></p>
+          {editingId && <small>Người dùng cần đăng nhập lại sau khi đổi tên đăng nhập.</small>}
           <p><input placeholder="Họ tên" value={form.fullName}
             onChange={(e) => setField("fullName", e.target.value)} /></p>
           <p><input placeholder="Email" value={form.email}

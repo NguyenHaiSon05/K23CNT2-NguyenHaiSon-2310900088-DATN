@@ -43,11 +43,16 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải từ 6 ký tự");
         }
 
+        String username = request.getUsername().trim();
+        if (userRepository.existsByUsernameIgnoreCase(username)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên đăng nhập đã được sử dụng");
+        }
+
         Role role = roleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vai trò không tồn tại"));
 
         User user = new User();
-        user.setUsername(request.getUsername().trim());
+        user.setUsername(username);
         user.setFullName(request.getFullName().trim());
         user.setEmail(request.getEmail().trim());
         user.setRole(role);
@@ -61,11 +66,20 @@ public class UserService {
     @Transactional
     public UserResponse update(Long id, UserRequest request, String actorUsername) {
         User user = findUser(id);
+        String username = request.getUsername().trim();
+        if (userRepository.existsByUsernameIgnoreCaseAndIdNot(username, id)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên đăng nhập đã được sử dụng");
+        }
+
         Role role = roleRepository.findByName(request.getRole())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vai trò không tồn tại"));
 
-        boolean credentialsChanged = !user.getEmail().equals(request.getEmail().trim())
+        String oldUsername = user.getUsername();
+        boolean usernameChanged = !oldUsername.equals(username);
+        boolean credentialsChanged = usernameChanged
+                || !user.getEmail().equals(request.getEmail().trim())
                 || !user.getRole().getName().equals(role.getName());
+        user.setUsername(username);
         user.setFullName(request.getFullName().trim());
         user.setEmail(request.getEmail().trim());
         user.setRole(role);
@@ -74,7 +88,10 @@ public class UserService {
         }
 
         User saved = userRepository.save(user);
-        auditService.log(actorUsername, "USER_UPDATE", "Cập nhật tài khoản " + saved.getUsername());
+        String auditDetail = usernameChanged
+                ? "Đổi tên đăng nhập " + oldUsername + " thành " + saved.getUsername()
+                : "Cập nhật tài khoản " + saved.getUsername();
+        auditService.log(actorUsername, "USER_UPDATE", auditDetail);
         return UserResponse.from(saved);
     }
 
