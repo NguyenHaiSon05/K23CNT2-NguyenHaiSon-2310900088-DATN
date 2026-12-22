@@ -67,7 +67,7 @@ Tên đăng nhập	Vai trò
 admin	Quản trị viên
 quanly	Quản lý phòng
 giangvien	Giảng viên
-sinhvien	Sinh viên
+2310900088	Sinh viên
 Hạn chế và hướng phát triển
 Token còn hiệu lực đến khi hết hạn (24 giờ) kể cả sau khi tài khoản bị khóa; token đang lưu ở localStorage (hướng cải tiến: cookie HttpOnly).
 Email gửi nền chưa có hàng đợi và gửi lại; thông báo trong hệ thống dùng polling 20 giây (hướng cải tiến: WebSocket hoặc Server-Sent Events).
