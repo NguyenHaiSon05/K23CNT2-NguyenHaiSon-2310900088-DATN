@@ -42,6 +42,7 @@ public class BookingService {
         this.notificationService = notificationService;
     }
 
+    // ROOMS-FEATURE: BOOKING_CREATE - kiểm tra hợp lệ, phòng trống, vai trò rồi lưu lượt đặt.
     @Transactional
     public Booking create(String username, BookingRequest req) {
         // 1. Kiểm tra giờ hợp lệ
@@ -86,6 +87,7 @@ public class BookingService {
         auditService.log(username, "BOOKING_CREATE", "Phòng " + room.getRoomCode() + " ngày "
                 + req.getBookingDate() + " " + req.getStartTime() + "-" + req.getEndTime()
                 + " (" + saved.getStatus() + ")");
+        // ROOMS-FEATURE: NOTIFICATIONS - báo quản lý và admin khi sinh viên tạo yêu cầu chờ duyệt.
         if (saved.getStatus() == BookingStatus.PENDING) {
             for (User m : userRepository.findByRoleNameIn(List.of("ROOM_MANAGER", "ADMIN"))) {
                 notificationService.notify(m, user.getFullName() + " đặt phòng " + room.getRoomCode()
@@ -99,6 +101,7 @@ public class BookingService {
         return saved;
     }
 
+    // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - lấy lịch sử đặt của một người dùng.
     @Transactional(readOnly = true)
     public List<Booking> findMine(String username) {
         return bookingRepository.findByUserUsernameOrderByBookingDateDescStartTimeDesc(username);
@@ -109,6 +112,7 @@ public class BookingService {
         return bookingRepository.findByStatusOrderByBookingDateAscStartTimeAsc(status);
     }
 
+    // ROOMS-FEATURE: BOOKING_MANAGEMENT - lọc lượt đặt theo ngày, phòng, trạng thái và người đặt.
     @Transactional(readOnly = true)
     public List<Booking> findForManagement(LocalDate fromDate, LocalDate toDate, Long roomId,
                                           BookingStatus status, String requester) {
@@ -125,6 +129,7 @@ public class BookingService {
         return bookingRepository.findForManagement(fromDate, toDate, roomId, status, requesterFilter);
     }
 
+    // ROOMS-FEATURE: BOOKING_APPROVAL - chỉ cho xử lý yêu cầu PENDING, sau đó thông báo người đặt.
     @Transactional
     public Booking decide(Long id, boolean approve, String username) {
         Booking booking = bookingRepository.findByIdForUpdate(id)
@@ -136,6 +141,7 @@ public class BookingService {
         Booking saved = bookingRepository.save(booking);
         auditService.log(username, approve ? "BOOKING_APPROVE" : "BOOKING_REJECT",
                 "Lượt #" + id + " phòng " + booking.getRoom().getRoomCode() + " của " + booking.getUser().getUsername());
+        // ROOMS-FEATURE: NOTIFICATIONS - báo người đặt khi yêu cầu được duyệt hoặc từ chối.
         notificationService.notify(booking.getUser(), "Yêu cầu đặt phòng " + booking.getRoom().getRoomCode()
                 + " ngày " + booking.getBookingDate() + (approve ? " đã được duyệt" : " bị từ chối"));
         emailService.sendBookingMail(saved, approve ? "Yêu cầu đặt phòng đã được duyệt"
@@ -143,6 +149,7 @@ public class BookingService {
         return saved;
     }
 
+    // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - kiểm tra quyền và điều kiện trước khi hủy.
     @Transactional
     public Booking cancel(Long id, String username, String reason) {
         Booking booking = bookingRepository.findByIdForUpdate(id)

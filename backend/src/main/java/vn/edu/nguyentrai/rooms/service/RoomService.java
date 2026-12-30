@@ -37,6 +37,7 @@ public class RoomService {
     }
 
     @Transactional(readOnly = true)
+    // ROOMS-FEATURE: ROOM_SEARCH - lọc danh sách phòng theo sức chứa, loại và thiết bị.
     public List<Room> findAll(Integer minCapacity, Long roomTypeId, Long equipmentId) {
         return roomRepository.findAll().stream()
                 .filter(room -> minCapacity == null || room.getCapacity() >= minCapacity)
@@ -53,6 +54,7 @@ public class RoomService {
     }
 
     @Transactional
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - tạo phòng và ghi nhật ký thao tác.
     public Room create(RoomRequest req, String username) {
         Room room = new Room();
         applyRequest(room, req);
@@ -62,6 +64,7 @@ public class RoomService {
     }
 
     @Transactional
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - cập nhật thông tin phòng.
     public Room update(Long id, RoomRequest req, String username) {
         Room room = findOrThrow(id);
         applyRequest(room, req);
@@ -71,6 +74,7 @@ public class RoomService {
     }
 
     @Transactional
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - xóa phòng và ghi nhật ký thao tác.
     public void delete(Long id, String username) {
         Room room = findOrThrow(id);
         roomRepository.deleteById(id);
@@ -78,6 +82,7 @@ public class RoomService {
     }
 
     @Transactional(readOnly = true)
+    // ROOMS-FEATURE: ROOM_SEARCH - loại các phòng có lịch trùng khung giờ yêu cầu.
     public List<Room> findAvailable(LocalDate date, LocalTime start, LocalTime end) {
         if (!start.isBefore(end)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ bắt đầu");

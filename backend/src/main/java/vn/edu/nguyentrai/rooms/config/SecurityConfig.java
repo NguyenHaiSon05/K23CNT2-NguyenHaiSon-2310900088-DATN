@@ -30,6 +30,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // ROOMS-SECURITY: AUTHORIZATION - quy định quyền truy cập các API theo vai trò.
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http

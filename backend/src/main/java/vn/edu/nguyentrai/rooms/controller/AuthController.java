@@ -34,6 +34,7 @@ public class AuthController {
         this.emailChangeService = emailChangeService;
     }
 
+    // ROOMS-FEATURE: LOGIN - tiếp nhận thông tin đăng nhập.
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         var result = authService.login(request);
@@ -44,18 +45,21 @@ public class AuthController {
         return ResponseEntity.ok(result.get());
     }
 
+    // ROOMS-FEATURE: PASSWORD_RESET - tiếp nhận yêu cầu khôi phục mật khẩu.
     @PostMapping("/forgot-password")
     public Map<String, String> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         passwordResetService.requestReset(request.getEmail());
         return Map.of("message", "Nếu email được đăng ký, hướng dẫn khôi phục mật khẩu sẽ được gửi đến địa chỉ đó.");
     }
 
+    // ROOMS-FEATURE: PASSWORD_RESET - xác nhận đặt mật khẩu mới.
     @PostMapping("/reset-password")
     public Map<String, String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         passwordResetService.resetPassword(request);
         return Map.of("message", "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.");
     }
 
+    // ROOMS-FEATURE: EMAIL_CHANGE - xác nhận đổi email bằng token.
     @PostMapping("/verify-email-change")
     public Map<String, String> verifyEmailChange(@Valid @RequestBody VerifyEmailChangeRequest request) {
         emailChangeService.verifyChange(request.getToken());

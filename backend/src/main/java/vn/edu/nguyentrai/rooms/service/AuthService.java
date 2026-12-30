@@ -29,6 +29,7 @@ public class AuthService {
     }
 
     @Transactional
+    // ROOMS-FEATURE: LOGIN - kiểm tra tài khoản và tạo phản hồi đăng nhập.
     public Optional<LoginResponse> login(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername()).orElse(null);
         if (user == null || !user.isActive()

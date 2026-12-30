@@ -33,6 +33,7 @@ export default function AccountPage() {
     };
   }, []);
 
+  // ROOMS-FEATURE: EMAIL_CHANGE - yêu cầu xác minh địa chỉ email mới.
   async function handleEmailChange(e) {
     e.preventDefault();
     setEmailChangeError("");
@@ -54,6 +55,7 @@ export default function AccountPage() {
     }
   }
 
+  // ROOMS-FEATURE: ACCOUNT_PASSWORD - đổi mật khẩu từ trang tài khoản.
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");

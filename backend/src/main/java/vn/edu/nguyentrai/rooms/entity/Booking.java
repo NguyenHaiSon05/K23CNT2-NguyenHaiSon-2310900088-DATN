@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: BOOKING - ánh xạ bảng bookings, liên kết users và rooms.
+// ROOMS-FEATURE: BOOKING_CREATE, BOOKING_APPROVAL, BOOKING_HISTORY_CANCEL, BOOKING_MANAGEMENT.
 @Entity
 @Table(name = "bookings")
 @Getter

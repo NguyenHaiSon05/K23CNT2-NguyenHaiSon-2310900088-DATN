@@ -32,11 +32,13 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // ROOMS-FEATURE: USER_MANAGEMENT - lấy danh sách tài khoản.
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
         return userRepository.findAll().stream().map(UserResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: USER_MANAGEMENT - tạo tài khoản và mã hóa mật khẩu.
     @Transactional
     public UserResponse create(UserRequest request, String actorUsername) {
         if (request.getPassword() == null || request.getPassword().length() < 6) {
@@ -63,6 +65,7 @@ public class UserService {
         return UserResponse.from(saved);
     }
 
+    // ROOMS-FEATURE: USER_MANAGEMENT - sửa tài khoản, gồm tên đăng nhập, email và vai trò.
     @Transactional
     public UserResponse update(Long id, UserRequest request, String actorUsername) {
         User user = findUser(id);
@@ -95,6 +98,7 @@ public class UserService {
         return UserResponse.from(saved);
     }
 
+    // ROOMS-FEATURE: USER_MANAGEMENT - đổi trạng thái khóa của tài khoản.
     @Transactional
     public UserResponse toggleActive(Long id, String actorUsername) {
         User user = userRepository.findById(id)
@@ -113,6 +117,7 @@ public class UserService {
         return UserResponse.from(saved);
     }
 
+    // ROOMS-FEATURE: USER_MANAGEMENT - đặt lại mật khẩu cho tài khoản.
     @Transactional
     public Map<String, String> resetPassword(Long id, String actorUsername) {
         User user = userRepository.findById(id)

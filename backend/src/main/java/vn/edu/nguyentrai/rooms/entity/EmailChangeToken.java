@@ -15,6 +15,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: EMAIL_CHANGE_TOKEN - ánh xạ token xác minh email mới.
+// ROOMS-FEATURE: EMAIL_CHANGE.
 @Entity
 @Table(name = "email_change_tokens")
 @Getter

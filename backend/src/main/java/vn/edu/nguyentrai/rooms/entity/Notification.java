@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: NOTIFICATION - ánh xạ bảng notifications và người nhận thông báo.
+// ROOMS-FEATURE: NOTIFICATIONS.
 @Entity
 @Table(name = "notifications")
 @Getter

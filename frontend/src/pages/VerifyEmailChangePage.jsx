@@ -15,6 +15,7 @@ export default function VerifyEmailChangePage() {
     }
   }, [token]);
 
+  // ROOMS-FEATURE: EMAIL_CHANGE - xác nhận email mới bằng token trong liên kết.
   async function handleVerify() {
     setError("");
     setSubmitting(true);

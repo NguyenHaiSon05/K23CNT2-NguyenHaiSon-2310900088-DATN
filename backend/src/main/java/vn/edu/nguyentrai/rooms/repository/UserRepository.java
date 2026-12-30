@@ -13,6 +13,7 @@ import jakarta.persistence.LockModeType;
 import vn.edu.nguyentrai.rooms.entity.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+    // ROOMS-FEATURE: LOGIN, USER_MANAGEMENT - tìm tài khoản theo tên đăng nhập.
     Optional<User> findByUsername(String username);
 
     boolean existsByUsernameIgnoreCase(String username);

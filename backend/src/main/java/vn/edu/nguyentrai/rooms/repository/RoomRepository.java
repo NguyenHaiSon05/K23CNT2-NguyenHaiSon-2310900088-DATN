@@ -13,10 +13,12 @@ import vn.edu.nguyentrai.rooms.entity.Room;
 
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
+    // ROOMS-FEATURE: BOOKING_CREATE - khóa phòng khi kiểm tra và tạo lượt đặt đồng thời.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Room r where r.id = :id")
     Optional<Room> findByIdForUpdate(@Param("id") Long id);
 
+    // ROOMS-FEATURE: ROOM_SEARCH - truy vấn điều kiện phục vụ tìm phòng trống.
     @Query("""
         select r from Room r
         where r.status = 'ACTIVE'

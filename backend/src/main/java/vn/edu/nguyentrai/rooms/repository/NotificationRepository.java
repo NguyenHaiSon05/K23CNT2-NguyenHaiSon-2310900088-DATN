@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import vn.edu.nguyentrai.rooms.entity.Notification;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
+    // ROOMS-FEATURE: NOTIFICATIONS - truy vấn thông báo mới nhất và số chưa đọc.
     List<Notification> findTop50ByUserUsernameOrderByCreatedAtDesc(String username);
     long countByUserUsernameAndSeenFalse(String username);
 

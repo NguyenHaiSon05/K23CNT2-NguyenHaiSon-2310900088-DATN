@@ -22,6 +22,7 @@ function formatDateTime(iso) {
   return date.split("-").reverse().join("/") + " " + time.slice(0, 8);
 }
 
+// ROOMS-FEATURE: AUDIT_LOG - màn hình xem nhật ký hoạt động.
 export default function AuditPage() {
   const [logs, setLogs] = useState([]);
   const [error, setError] = useState("");

@@ -14,6 +14,7 @@ export default function MyBookingsPage() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
 
+  // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - tải lịch đặt của tài khoản hiện tại.
   async function load() {
     try {
       setItems(await apiFetch("/api/bookings/my"));
@@ -24,6 +25,7 @@ export default function MyBookingsPage() {
 
   useEffect(() => { load(); }, []);
 
+  // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - gửi yêu cầu hủy lượt đặt.
   async function handleCancel(b) {
     const reason = promptCancellationReason();
     if (reason === null) return;

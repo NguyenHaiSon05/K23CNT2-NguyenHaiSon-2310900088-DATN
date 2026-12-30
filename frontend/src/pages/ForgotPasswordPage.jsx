@@ -8,6 +8,7 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // ROOMS-FEATURE: PASSWORD_RESET - yêu cầu gửi liên kết khôi phục mật khẩu.
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");

@@ -15,6 +15,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: PASSWORD_RESET_TOKEN - ánh xạ token dùng một lần để khôi phục mật khẩu.
+// ROOMS-FEATURE: PASSWORD_RESET.
 @Entity
 @Table(name = "password_reset_tokens")
 @Getter

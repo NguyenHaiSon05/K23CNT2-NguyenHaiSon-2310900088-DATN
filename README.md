@@ -37,37 +37,7 @@ RoomS
 ├── backend/     Spring Boot (controller, service, repository, entity, security, config)
 ├── frontend/    React (pages, components, api.js)
 └── database/    demo-data.sql (dữ liệu mẫu)
-Cách chạy
-
-Yêu cầu: JDK 21, Node.js, MySQL 8.
-
-Tạo database:
-sql
-CREATE DATABASE rooms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-Trong backend/src/main/resources/, copy application-local.properties.example thành application-local.properties và điền mật khẩu MySQL, khóa JWT (từ 32 ký tự). Phần cấu hình mail là tùy chọn, bỏ trống thì hệ thống chỉ không gửi được email.
-Chạy backend (cổng 8080):
-cd backend
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
-
-Lần chạy đầu, hệ thống tự tạo các bảng, 4 vai trò và 4 tài khoản demo.
-
-Nạp dữ liệu mẫu: mở database/demo-data.sql trong MySQL Workbench và chạy. Chạy sau bước 3 vì cần các bảng đã được tạo. Script xóa các lượt đặt phòng cũ và tạo lượt đặt mới theo ngày hiện tại.
-Chạy frontend (cổng 5173):
-cd frontend
-npm install
-npm run dev
-
-Mở http://localhost:5173
-
-Tài khoản demo
-
-Mật khẩu chung: 123456
-
-Tên đăng nhập	Vai trò
-admin	Quản trị viên
-quanly	Quản lý phòng
-giangvien	Giảng viên
-2310900088	Sinh viên
+  
 Hạn chế và hướng phát triển
 Token còn hiệu lực đến khi hết hạn (24 giờ) kể cả sau khi tài khoản bị khóa; token đang lưu ở localStorage (hướng cải tiến: cookie HttpOnly).
 Email gửi nền chưa có hàng đợi và gửi lại; thông báo trong hệ thống dùng polling 20 giây (hướng cải tiến: WebSocket hoặc Server-Sent Events).

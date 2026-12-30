@@ -7,6 +7,7 @@ export default function ApprovalPage() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
 
+  // ROOMS-FEATURE: BOOKING_APPROVAL - tải danh sách yêu cầu chờ duyệt.
   async function load() {
     try {
       setItems(await apiFetch("/api/bookings/pending"));
@@ -17,6 +18,7 @@ export default function ApprovalPage() {
 
   useEffect(() => { load(); }, []);
 
+  // ROOMS-FEATURE: BOOKING_APPROVAL - gọi API duyệt hoặc từ chối yêu cầu.
   async function decide(id, action) {
     setError("");
     try {

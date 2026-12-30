@@ -17,6 +17,7 @@ public class StatsController {
         this.statsService = statsService;
     }
 
+    // ROOMS-FEATURE: STATISTICS - API trả số liệu thống kê cho dashboard.
     @GetMapping
     public StatsResponse stats() {
         return statsService.getStats();

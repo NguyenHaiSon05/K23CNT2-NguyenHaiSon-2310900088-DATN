@@ -24,6 +24,7 @@ public class JwtUtil {
         this.expirationMs = expirationMs;
     }
 
+    // ROOMS-FEATURE: LOGIN - tạo JWT chứa định danh, vai trò và tokenVersion.
     public String generateToken(String username, String role, long tokenVersion) {
         Date now = new Date();
         return Jwts.builder()

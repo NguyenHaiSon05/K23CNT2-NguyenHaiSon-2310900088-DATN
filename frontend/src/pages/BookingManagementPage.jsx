@@ -26,6 +26,7 @@ export default function BookingManagementPage() {
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
 
+  // ROOMS-FEATURE: BOOKING_MANAGEMENT - tìm và lọc toàn bộ lượt đặt.
   async function loadBookings(currentFilters = filters) {
     setError("");
     setLoading(true);
@@ -66,6 +67,7 @@ export default function BookingManagementPage() {
     loadBookings(EMPTY_FILTERS);
   }
 
+  // ROOMS-FEATURE: BOOKING_MANAGEMENT - quản lý hủy một lượt đặt.
   async function handleCancel(booking) {
     const reason = promptCancellationReason();
     if (reason === null) return;

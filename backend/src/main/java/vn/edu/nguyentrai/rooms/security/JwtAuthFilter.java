@@ -28,6 +28,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.userRepository = userRepository;
     }
 
+    // ROOMS-FEATURE: LOGIN - xác minh JWT cho các request cần đăng nhập.
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

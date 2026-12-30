@@ -39,6 +39,7 @@ export default function UsersPage() {
     setError(""); setMessage("");
   }
 
+  // ROOMS-FEATURE: USER_MANAGEMENT - tạo hoặc sửa thông tin tài khoản.
   async function handleSave(e) {
     e.preventDefault();
     setError(""); setMessage("");
@@ -68,6 +69,7 @@ export default function UsersPage() {
     }
   }
 
+  // ROOMS-FEATURE: USER_MANAGEMENT - khóa hoặc mở khóa tài khoản.
   async function toggle(u) {
     setError(""); setMessage("");
     try {
@@ -78,6 +80,7 @@ export default function UsersPage() {
     }
   }
 
+  // ROOMS-FEATURE: USER_MANAGEMENT - quản trị viên đặt lại mật khẩu.
   async function resetPw(u) {
     if (!window.confirm("Đặt lại mật khẩu của " + u.username + " về 123456?")) return;
     setError(""); setMessage("");

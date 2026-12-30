@@ -19,6 +19,7 @@ public class AuditController {
         this.auditService = auditService;
     }
 
+    // ROOMS-FEATURE: AUDIT_LOG - API lấy nhật ký hoạt động mới nhất.
     @GetMapping
     public List<AuditLogResponse> latest() {
         return auditService.latest().stream()

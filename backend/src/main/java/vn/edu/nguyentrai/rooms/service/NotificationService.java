@@ -20,6 +20,7 @@ public class NotificationService {
         this.repo = repo;
     }
 
+    // ROOMS-FEATURE: NOTIFICATIONS - tạo và lưu một thông báo cho người nhận.
     public void notify(User user, String message) {
         Notification n = new Notification();
         n.setUser(user);
@@ -27,16 +28,19 @@ public class NotificationService {
         repo.save(n);
     }
 
+    // ROOMS-FEATURE: NOTIFICATIONS - lấy tối đa 50 thông báo mới nhất của người dùng.
     @Transactional(readOnly = true)
     public List<Notification> mine(String username) {
         return repo.findTop50ByUserUsernameOrderByCreatedAtDesc(username);
     }
 
+    // ROOMS-FEATURE: NOTIFICATIONS - đếm các thông báo chưa đọc.
     @Transactional(readOnly = true)
     public long unreadCount(String username) {
         return repo.countByUserUsernameAndSeenFalse(username);
     }
 
+    // ROOMS-FEATURE: NOTIFICATIONS - xác nhận quyền sở hữu rồi đánh dấu thông báo đã đọc.
     @Transactional
     public void markRead(Long id, String username) {
         Notification n = repo.findById(id)
@@ -48,6 +52,7 @@ public class NotificationService {
         repo.save(n);
     }
 
+    // ROOMS-FEATURE: NOTIFICATIONS - đánh dấu tất cả thông báo của người dùng đã đọc.
     @Transactional
     public void markAllRead(String username) {
         repo.markAllSeenByUserUsername(username);

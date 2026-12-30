@@ -27,22 +27,26 @@ public class RoomTypeController {
         this.roomTypeService = roomTypeService;
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - lấy danh mục loại phòng.
     @GetMapping
     public List<RoomTypeResponse> getAll() {
         return roomTypeService.getAll();
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - thêm loại phòng.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RoomTypeResponse create(@RequestBody RoomType request) {
         return roomTypeService.create(request);
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - cập nhật loại phòng.
     @PutMapping("/{id}")
     public RoomTypeResponse update(@PathVariable Long id, @RequestBody RoomType request) {
         return roomTypeService.update(id, request);
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - xóa loại phòng.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

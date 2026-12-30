@@ -24,6 +24,7 @@ public class EmailService {
     }
 
     @Async
+    // ROOMS-FEATURE: BOOKING_CREATE, BOOKING_APPROVAL - gửi email về kết quả lượt đặt.
     public void sendBookingMail(Booking b, String title) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
@@ -44,6 +45,7 @@ public class EmailService {
     }
 
     @Async
+    // ROOMS-FEATURE: PASSWORD_RESET - gửi liên kết đặt mật khẩu mới.
     public void sendPasswordResetLink(String to, String fullName, String resetUrl) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
@@ -80,6 +82,7 @@ public class EmailService {
     }
 
     @Async
+    // ROOMS-FEATURE: EMAIL_CHANGE - gửi liên kết xác minh email mới.
     public void sendEmailChangeVerification(String to, String fullName, String verificationUrl) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();

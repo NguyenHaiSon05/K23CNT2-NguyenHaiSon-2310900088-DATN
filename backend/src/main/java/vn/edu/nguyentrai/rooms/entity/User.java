@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: USER - ánh xạ tài khoản, vai trò và trạng thái người dùng.
+// ROOMS-FEATURE: LOGIN, USER_MANAGEMENT, BOOKING_CREATE.
 @Entity
 @Table(name = "users")
 @Getter

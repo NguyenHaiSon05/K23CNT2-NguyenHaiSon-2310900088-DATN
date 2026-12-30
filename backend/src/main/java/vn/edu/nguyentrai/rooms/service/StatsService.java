@@ -24,6 +24,7 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
+    // ROOMS-FEATURE: STATISTICS - tổng hợp số phòng, lượt đặt và phòng được dùng nhiều.
     public StatsResponse getStats() {
         Map<String, Long> byStatus = new LinkedHashMap<>();
         for (BookingStatus status : BookingStatus.values()) {

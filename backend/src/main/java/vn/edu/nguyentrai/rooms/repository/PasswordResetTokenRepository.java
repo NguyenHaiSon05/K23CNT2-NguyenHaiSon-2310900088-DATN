@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 import vn.edu.nguyentrai.rooms.entity.PasswordResetToken;
 
+// ROOMS-FEATURE: PASSWORD_RESET - truy vấn và khóa token khôi phục trong database.
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
 
     Optional<PasswordResetToken> findByUser_Id(Long userId);

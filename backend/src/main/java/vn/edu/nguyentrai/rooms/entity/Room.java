@@ -8,6 +8,8 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Set;
 
+// ROOMS-DATA: ROOM - ánh xạ phòng, loại phòng và quan hệ thiết bị.
+// ROOMS-FEATURE: ROOM_SEARCH, ROOM_MANAGEMENT, BOOKING_CREATE.
 @Entity
 @Table(name = "rooms")
 @Getter

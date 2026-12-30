@@ -17,6 +17,7 @@ export default function ResetPasswordPage() {
     }
   }, [token]);
 
+  // ROOMS-FEATURE: PASSWORD_RESET - gửi mật khẩu mới cùng token khôi phục.
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");

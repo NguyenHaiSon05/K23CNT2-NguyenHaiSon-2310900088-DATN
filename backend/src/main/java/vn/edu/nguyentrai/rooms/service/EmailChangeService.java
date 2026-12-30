@@ -52,6 +52,7 @@ public class EmailChangeService {
         this.frontendUrl = frontendUrl;
     }
 
+    // ROOMS-FEATURE: EMAIL_CHANGE - gửi liên kết xác nhận đến email mới.
     @Transactional
     public void requestChange(String username, EmailChangeRequest request) {
         User user = userRepository.findByUsernameForEmailChange(username)
@@ -96,6 +97,7 @@ public class EmailChangeService {
         afterCommit(() -> emailService.sendEmailChangeVerification(newEmail, user.getFullName(), verificationUrl));
     }
 
+    // ROOMS-FEATURE: EMAIL_CHANGE - xác thực token và hoàn tất cập nhật email.
     @Transactional
     public void verifyChange(String rawToken) {
         String tokenHash = hashToken(rawToken);

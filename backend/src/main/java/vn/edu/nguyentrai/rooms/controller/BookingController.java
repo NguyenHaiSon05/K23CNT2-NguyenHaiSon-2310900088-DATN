@@ -25,24 +25,28 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
+    // ROOMS-FEATURE: BOOKING_CREATE - nhận yêu cầu đặt phòng từ giao diện.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BookingResponse create(@Valid @RequestBody BookingRequest req, Authentication auth) {
         return BookingResponse.from(bookingService.create(auth.getName(), req));
     }
 
+    // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - lấy lượt đặt của người đang đăng nhập.
     @GetMapping("/my")
     public List<BookingResponse> myBookings(Authentication auth) {
         return bookingService.findMine(auth.getName()).stream()
                 .map(BookingResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: BOOKING_APPROVAL - lấy danh sách đang chờ duyệt.
     @GetMapping("/pending")
     public List<BookingResponse> pending() {
         return bookingService.findByStatus(BookingStatus.PENDING).stream()
                 .map(BookingResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: BOOKING_MANAGEMENT - lọc và tra cứu toàn bộ lượt đặt.
     @GetMapping("/manage")
     public List<BookingResponse> manage(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -63,16 +67,19 @@ public class BookingController {
                 .map(BookingResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: BOOKING_APPROVAL - duyệt một yêu cầu đang chờ.
     @PutMapping("/{id}/approve")
     public BookingResponse approve(@PathVariable Long id, Authentication auth) {
         return BookingResponse.from(bookingService.decide(id, true, auth.getName()));
     }
 
+    // ROOMS-FEATURE: BOOKING_APPROVAL - từ chối một yêu cầu đang chờ.
     @PutMapping("/{id}/reject")
     public BookingResponse reject(@PathVariable Long id, Authentication auth) {
         return BookingResponse.from(bookingService.decide(id, false, auth.getName()));
     }
 
+    // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - nhận yêu cầu hủy lượt đặt.
     @PutMapping("/{id}/cancel")
     public BookingResponse cancel(@PathVariable Long id, @Valid @RequestBody BookingCancelRequest request,
                                   Authentication auth) {

@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  // ROOMS-FEATURE: LOGIN - gửi thông tin đăng nhập và lưu JWT khi thành công.
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");

@@ -20,11 +20,13 @@ public class EquipmentService {
         this.equipmentRepository = equipmentRepository;
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - đọc danh mục thiết bị.
     @Transactional(readOnly = true)
     public List<EquipmentResponse> getAll() {
         return equipmentRepository.findAll().stream().map(EquipmentResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - thêm thiết bị mới.
     @Transactional
     public EquipmentResponse create(Equipment request) {
         if (request.getName() == null || request.getName().isBlank()) {
@@ -36,6 +38,7 @@ public class EquipmentService {
         return EquipmentResponse.from(equipmentRepository.save(equipment));
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - xóa thiết bị.
     @Transactional
     public void delete(Long id) {
         equipmentRepository.deleteById(id);

@@ -25,6 +25,7 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
+    // ROOMS-FEATURE: ACCOUNT_PROFILE - lấy hồ sơ của tài khoản đang đăng nhập.
     public UserResponse getProfile(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
@@ -32,6 +33,7 @@ public class AccountService {
     }
 
     @Transactional
+    // ROOMS-FEATURE: ACCOUNT_PASSWORD - kiểm tra mật khẩu cũ và cập nhật mật khẩu mới.
     public void changePassword(String username, ChangePasswordRequest req) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));

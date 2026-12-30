@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: ROLE - ánh xạ các vai trò được gán cho tài khoản.
+// ROOMS-FEATURE: LOGIN, USER_MANAGEMENT, AUTHORIZATION.
 @Entity
 @Table(name = "roles")
 @Getter

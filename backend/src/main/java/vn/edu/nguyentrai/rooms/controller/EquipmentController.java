@@ -26,17 +26,20 @@ public class EquipmentController {
         this.equipmentService = equipmentService;
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - lấy danh mục thiết bị.
     @GetMapping
     public List<EquipmentResponse> getAll() {
         return equipmentService.getAll();
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - thêm thiết bị.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EquipmentResponse create(@RequestBody Equipment request) {
         return equipmentService.create(request);
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - xóa thiết bị.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

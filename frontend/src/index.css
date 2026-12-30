@@ -9,6 +9,29 @@
   --color-surface: #f3f6fb;
 }
 
+.booking-search-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .booking-search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .booking-search-grid {
+    grid-template-columns: minmax(250px, 1.45fr) minmax(125px, 0.8fr) minmax(125px, 0.8fr) minmax(185px, 1.1fr) auto;
+  }
+
+  .booking-search-submit {
+    justify-self: end;
+  }
+}
+
 @layer base {
   body { @apply bg-surface text-gray-800; }
   h1 { @apply mb-4 text-2xl font-semibold text-brand-dark; }

@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: ROOM_TYPE - ánh xạ danh mục loại phòng.
+// ROOMS-FEATURE: ROOM_CATALOG, ROOM_SEARCH.
 @Entity
 @Table(name = "room_types")
 @Getter

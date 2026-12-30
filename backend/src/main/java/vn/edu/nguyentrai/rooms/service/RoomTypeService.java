@@ -20,11 +20,13 @@ public class RoomTypeService {
         this.roomTypeRepository = roomTypeRepository;
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - đọc danh mục loại phòng.
     @Transactional(readOnly = true)
     public List<RoomTypeResponse> getAll() {
         return roomTypeRepository.findAll().stream().map(RoomTypeResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - tạo loại phòng mới.
     @Transactional
     public RoomTypeResponse create(RoomType request) {
         RoomType roomType = new RoomType();
@@ -32,6 +34,7 @@ public class RoomTypeService {
         return RoomTypeResponse.from(roomTypeRepository.save(roomType));
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - cập nhật loại phòng.
     @Transactional
     public RoomTypeResponse update(Long id, RoomType request) {
         RoomType roomType = roomTypeRepository.findById(id)
@@ -40,6 +43,7 @@ public class RoomTypeService {
         return RoomTypeResponse.from(roomTypeRepository.save(roomType));
     }
 
+    // ROOMS-FEATURE: ROOM_CATALOG - xóa loại phòng.
     @Transactional
     public void delete(Long id) {
         roomTypeRepository.deleteById(id);

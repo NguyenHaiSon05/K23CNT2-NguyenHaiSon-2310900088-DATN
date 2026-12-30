@@ -24,6 +24,7 @@ public class RoomController {
         this.roomService = roomService;
     }
 
+    // ROOMS-FEATURE: ROOM_SEARCH - lấy danh sách phòng theo các bộ lọc.
     @GetMapping
     public List<RoomResponse> getAll(@RequestParam(required = false) Integer minCapacity,
                                      @RequestParam(required = false) Long roomTypeId,
@@ -32,6 +33,7 @@ public class RoomController {
                 .map(RoomResponse::from).toList();
     }
 
+    // ROOMS-FEATURE: ROOM_SEARCH - tìm phòng trống theo ngày và khung giờ.
     @GetMapping("/available")
     public List<RoomResponse> available(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -46,17 +48,20 @@ public class RoomController {
         return RoomResponse.from(roomService.findOne(id));
     }
 
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - tạo phòng.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RoomResponse create(@Valid @RequestBody RoomRequest req, Authentication auth) {
         return RoomResponse.from(roomService.create(req, auth.getName()));
     }
 
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - cập nhật phòng.
     @PutMapping("/{id}")
     public RoomResponse update(@PathVariable Long id, @Valid @RequestBody RoomRequest req, Authentication auth) {
         return RoomResponse.from(roomService.update(id, req, auth.getName()));
     }
 
+    // ROOMS-FEATURE: ROOM_MANAGEMENT - xóa phòng.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Authentication auth) {

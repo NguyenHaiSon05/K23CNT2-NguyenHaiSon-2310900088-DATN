@@ -55,6 +55,7 @@ public class PasswordResetService {
     }
 
     @Async
+    // ROOMS-FEATURE: PASSWORD_RESET - tạo token khôi phục và gửi liên kết qua email.
     @Transactional
     public void requestReset(String email) {
         User user = userRepository.findByEmailForPasswordReset(email.trim().toLowerCase(Locale.ROOT))
@@ -87,6 +88,7 @@ public class PasswordResetService {
         afterCommit(() -> emailService.sendPasswordResetLink(user.getEmail(), user.getFullName(), resetUrl));
     }
 
+    // ROOMS-FEATURE: PASSWORD_RESET - kiểm tra token rồi cập nhật mật khẩu mới.
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {

@@ -17,10 +17,12 @@ import vn.edu.nguyentrai.rooms.entity.BookingStatus;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
+    // ROOMS-FEATURE: BOOKING_APPROVAL, BOOKING_HISTORY_CANCEL - khóa lượt đặt trước khi cập nhật trạng thái.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Booking b where b.id = :id")
     Optional<Booking> findByIdForUpdate(@Param("id") Long id);
 
+    // ROOMS-FEATURE: BOOKING_CREATE - đếm lượt đang giữ phòng có thời gian chồng lấn.
     @Query("""
         select count(b) from Booking b
         where b.room.id = :roomId
@@ -34,9 +36,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                           @Param("startTime") LocalTime startTime,
                           @Param("endTime") LocalTime endTime,
                           @Param("statuses") Collection<BookingStatus> statuses);
+    // ROOMS-FEATURE: BOOKING_HISTORY_CANCEL - truy vấn lượt đặt của người dùng.
     List<Booking> findByUserUsernameOrderByBookingDateDescStartTimeDesc(String username);
+    // ROOMS-FEATURE: BOOKING_APPROVAL - truy vấn danh sách yêu cầu theo trạng thái.
     List<Booking> findByStatusOrderByBookingDateAscStartTimeAsc(BookingStatus status);
 
+    // ROOMS-FEATURE: BOOKING_MANAGEMENT - truy vấn lượt đặt với các bộ lọc quản lý.
     @Query("""
         select b from Booking b
         where (:fromDate is null or b.bookingDate >= :fromDate)
@@ -54,6 +59,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                     @Param("status") BookingStatus status,
                                     @Param("requester") String requester);
 
+    // ROOMS-FEATURE: ROOM_SEARCH - lấy lịch giữ phòng để xác định phòng còn trống.
     @Query("""
         select b from Booking b
         where b.room.id = :roomId
@@ -66,6 +72,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                   @Param("to") LocalDate to,
                                   @Param("statuses") Collection<BookingStatus> statuses);
 
+    // ROOMS-FEATURE: STATISTICS - đếm số lượt đặt theo trạng thái.
     long countByStatus(BookingStatus status);
 
     @Query("""
@@ -75,5 +82,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         group by b.room.id, b.room.roomCode, b.room.name
         order by count(b) desc
         """)
+    // ROOMS-FEATURE: STATISTICS - tổng hợp các phòng có lượt đặt nhiều nhất.
     List<Object[]> topRooms(@Param("statuses") Collection<BookingStatus> statuses);
 }

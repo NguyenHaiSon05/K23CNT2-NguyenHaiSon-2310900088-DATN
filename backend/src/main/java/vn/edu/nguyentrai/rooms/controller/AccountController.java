@@ -29,11 +29,13 @@ public class AccountController {
         this.emailChangeService = emailChangeService;
     }
 
+    // ROOMS-FEATURE: ACCOUNT_PROFILE - lấy hồ sơ tài khoản đang đăng nhập.
     @GetMapping("/me")
     public UserResponse getProfile(Authentication auth) {
         return accountService.getProfile(auth.getName());
     }
 
+    // ROOMS-FEATURE: EMAIL_CHANGE - nhận yêu cầu đổi email của tài khoản hiện tại.
     @PostMapping("/email-change/request")
     public Map<String, String> requestEmailChange(@Valid @RequestBody EmailChangeRequest req,
                                                    Authentication auth) {
@@ -41,6 +43,7 @@ public class AccountController {
         return Map.of("message", "Liên kết xác minh đã được gửi đến email mới. Email hiện tại chưa đổi.");
     }
 
+    // ROOMS-FEATURE: ACCOUNT_PASSWORD - nhận yêu cầu đổi mật khẩu khi đã đăng nhập.
     @PutMapping("/change-password")
     public Map<String, String> changePassword(@Valid @RequestBody ChangePasswordRequest req, Authentication auth) {
         accountService.changePassword(auth.getName(), req);

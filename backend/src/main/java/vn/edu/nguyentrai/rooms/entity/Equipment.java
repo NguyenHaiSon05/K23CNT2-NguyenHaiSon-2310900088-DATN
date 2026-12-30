@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// ROOMS-DATA: EQUIPMENT - ánh xạ danh mục thiết bị.
+// ROOMS-FEATURE: ROOM_CATALOG, ROOM_SEARCH.
 @Entity
 @Table(name = "equipment")
 @Getter

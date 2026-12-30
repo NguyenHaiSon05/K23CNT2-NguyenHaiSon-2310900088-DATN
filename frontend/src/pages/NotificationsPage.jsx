@@ -6,6 +6,7 @@ export default function NotificationsPage() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
 
+  // ROOMS-FEATURE: NOTIFICATIONS - tải thông báo của người đang đăng nhập.
   async function load() {
     try {
       setItems(await apiFetch("/api/notifications"));
@@ -16,6 +17,7 @@ export default function NotificationsPage() {
 
   useEffect(() => { load(); }, []);
 
+  // ROOMS-FEATURE: NOTIFICATIONS - đánh dấu một thông báo đã đọc.
   async function markRead(n) {
     if (n.seen) return;
     try {
@@ -26,6 +28,7 @@ export default function NotificationsPage() {
     }
   }
 
+  // ROOMS-FEATURE: NOTIFICATIONS - đánh dấu tất cả thông báo đã đọc.
   async function markAll() {
     try {
       await apiFetch("/api/notifications/read-all", { method: "PUT" });

@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 import vn.edu.nguyentrai.rooms.entity.EmailChangeToken;
 
+// ROOMS-FEATURE: EMAIL_CHANGE - truy vấn và khóa token xác minh email.
 public interface EmailChangeTokenRepository extends JpaRepository<EmailChangeToken, Long> {
 
     Optional<EmailChangeToken> findByUser_Id(Long userId);
